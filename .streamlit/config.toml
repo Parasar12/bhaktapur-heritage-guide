@@ -1,0 +1,7 @@
+[theme]
+# Colours inspired by Bhaktapur's brick temples and carved wood
+primaryColor = "#A63A2B"
+backgroundColor = "#FFFAF3"
+secondaryBackgroundColor = "#F3E6D3"
+textColor = "#2E1F16"
+font = "sans serif"
