@@ -2,6 +2,8 @@
 
 An AI tour guide for the heritage sites of Bhaktapur, Nepal. Visitors can ask questions in **any language** (English, Nepali, Hindi, Chinese and more) and get friendly answers about history, legends, things to see and visitor tips.
 
+### 🌐 [Try it live → guidetobhaktapur.streamlit.app](https://guidetobhaktapur.streamlit.app/)
+
 ![Screenshot of the Bhaktapur Heritage Guide](screenshot.png)
 
 ## The problem
