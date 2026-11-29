@@ -1,0 +1,68 @@
+# 🛕 Bhaktapur Heritage Guide
+
+An AI tour guide for the heritage sites of Bhaktapur, Nepal. Visitors can ask questions in **any language** (English, Nepali, Hindi, Chinese and more) and get friendly answers about history, legends, things to see and visitor tips.
+
+![Screenshot of the Bhaktapur Heritage Guide](screenshot.png)
+
+## The problem
+
+Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage monument zones, Bhaktapur Durbar Square and Changu Narayan Temple, and welcomes hundreds of thousands of foreign visitors every year. Many of them can't find or afford a guide who speaks their language, and information online is scattered and often contradictory.
+
+## What it does
+
+- 💬 **Chat-based guide:** ask anything about Bhaktapur's heritage sites in plain language
+- 🌐 **Multilingual:** replies in the same language the visitor uses
+- ✅ **Grounded answers:** the AI answers **only** from a curated, sourced knowledge base, and says "I don't know" when the information isn't there, instead of making things up
+- ⚖️ **Honest about uncertainty:** where sources disagree (for example, the age of Changu Narayan Temple), the guide says so
+- 🔁 **Model fallback:** if one AI model is busy, the app automatically tries the next one
+
+## Places covered
+
+- Changu Narayan Temple
+- Bhaktapur Durbar Square
+- Nyatapola Temple
+- 55 Window Palace
+- Dattatreya Square and the Peacock Window
+- Pottery Square
+
+## How it works
+
+1. Each heritage site is stored as a text file in the `data/` folder, with its sources and a "last checked" date.
+2. When a visitor asks a question, the app gives Google's Gemini model the knowledge base together with strict instructions to answer only from it.
+3. The answer is shown in a chat interface built with Streamlit.
+
+## Tech stack
+
+- **Python**
+- **Streamlit** for the web interface
+- **Google Gemini API** (`google-genai`) as the large language model
+
+## Run it yourself
+
+1. Clone this repository and open the folder.
+2. Install the libraries:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Get a free API key from [Google AI Studio](https://aistudio.google.com) and save it as an environment variable called `GEMINI_API_KEY`.
+4. Start the app:
+   ```
+   python -m streamlit run app.py
+   ```
+
+## Data sources
+
+Information was collected from the UNESCO World Heritage Centre, Wikipedia and published travel guides. Every data file lists its sources and the date it was last checked. Entry fees and opening times can change, so visitors should confirm them on site.
+
+## Future plans
+
+- Add more heritage sites across the Kathmandu Valley
+- Add local stories collected from people living around the sites
+- Smarter search (RAG) so the guide can scale to hundreds of places
+- Voice input and audio answers for visitors on the move
+
+## Author
+
+**Parasar Neupane**, BSc IT (Artificial Intelligence & Machine Learning)
+📍 Changu Narayan, Bhaktapur, Nepal
+✉️ parasarneupane22@gmail.com
