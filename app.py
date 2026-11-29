@@ -91,6 +91,36 @@ def ask(question):
     st.session_state.mode = "🛕 Heritage guide"
 
 
+# ---------- Features (modes) ----------
+MODE_INFO = [
+    ("guide", "🛕 Heritage guide", "Chat with your AI guide"),
+    ("photo", "📸 What is this?", "Identify a place from a photo"),
+    ("talk", "🗣️ Talk to locals", "Translate a conversation"),
+]
+
+if "mode" not in st.session_state:
+    st.session_state.mode = "🛕 Heritage guide"
+
+
+def set_mode(new_mode):
+    st.session_state.mode = new_mode
+
+
+# Make the feature buttons large, like cards
+st.markdown("""
+<style>
+[class*="st-key-mode_"] button {
+    min-height: 80px;
+    border-radius: 14px;
+}
+[class*="st-key-mode_"] button p {
+    font-size: 18px;
+    font-weight: 600;
+}
+</style>
+""", unsafe_allow_html=True)
+
+
 # ---------- Sidebar ----------
 with st.sidebar:
     st.header("📍 Explore a place")
@@ -117,8 +147,24 @@ st.title("🛕 Bhaktapur Heritage Guide")
 st.markdown("Your AI tour guide to Bhaktapur's temples, squares and crafts. "
             "**Ask in any language.**")
 
-mode = st.radio("Mode", ["🛕 Heritage guide", "📸 What is this?", "🗣️ Talk to locals"],
-                horizontal=True, label_visibility="collapsed", key="mode")
+col1, col2, col3 = st.columns(3)
+col1.metric("Heritage places", len(places))
+col2.metric("UNESCO sites", 2)
+col3.metric("Languages", "Any")
+
+# The three features, as big cards
+feature_columns = st.columns(3)
+for column, (slug, label, description) in zip(feature_columns, MODE_INFO):
+    with column:
+        is_active = st.session_state.mode == label
+        st.button(label, key="mode_" + slug, use_container_width=True,
+                  type="primary" if is_active else "secondary",
+                  on_click=set_mode, args=(label,))
+        st.markdown(f"<p style='text-align:center; font-size:13px; opacity:0.75;'>{description}</p>",
+                    unsafe_allow_html=True)
+
+st.divider()
+mode = st.session_state.mode
 
 
 # =====================================================================
@@ -165,11 +211,6 @@ def stream_answer(prompt):
 
 
 if mode == "🛕 Heritage guide":
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Heritage places", len(places))
-    col2.metric("UNESCO sites", 2)
-    col3.metric("Languages", "Any")
-
     with st.expander("🗺️ Map of the places"):
         map_data = pd.DataFrame(
             [{"lat": lat, "lon": lon} for lat, lon in LOCATIONS.values()]
@@ -307,9 +348,17 @@ if mode == "🗣️ Talk to locals":
 # =====================================================================
 # MODE 3: WHAT IS THIS? (photo recognition)
 # =====================================================================
-def identify_photo(image_bytes, mime_type, reply_language):
+def identify_photo(image_bytes, mime_type, reply_language, visitor_question=""):
     """Ask the AI which place is in the photo. Returns a dict, or None if the AI is unavailable."""
     place_names = ", ".join(place.split(" (")[0] for place in places)
+
+    if visitor_question.strip():
+        question_part = f"""
+Step 3: The visitor also asks: "{visitor_question}"
+Answer this question in your explanation, using ONLY the INFORMATION below and what you can
+clearly see in the photo. If the answer is not in the information, say you don't know."""
+    else:
+        question_part = ""
 
     prompt = f"""You are a tour guide for Bhaktapur, Nepal. A visitor has taken this photo.
 
@@ -322,6 +371,7 @@ Step 2: Write a short, friendly explanation for the visitor in {reply_language}:
   and point out one or two things they can spot in their photo.
 - If the place is "unknown", describe what you can see in general terms, clearly say it is not one
   of the places you have verified information about, and do not invent history or facts.
+{question_part}
 
 Return JSON with exactly these keys:
 "place": the exact place name from the list above, or "unknown"
@@ -363,12 +413,21 @@ if mode == "📸 What is this?":
 
     if photo is not None:
         st.image(photo, use_container_width=True)
-        # A short fingerprint of the photo, so an old answer is never shown for a new photo
-        photo_id = hashlib.md5(photo.getvalue()).hexdigest()
 
-        if st.button("🔍 Identify this place", type="primary", use_container_width=True):
+        photo_question = st.text_input(
+            "❓ Ask something about this photo (optional)",
+            placeholder="e.g. What are the statues on the stairs?  /  How old is this?",
+            key="photo_question",
+        )
+
+        # A short fingerprint of the photo and question, so an old answer is never shown for a new one
+        photo_id = hashlib.md5(photo.getvalue() + photo_question.encode("utf-8")).hexdigest()
+
+        button_label = "🔍 Identify and answer" if photo_question.strip() else "🔍 Identify this place"
+        if st.button(button_label, type="primary", use_container_width=True):
             with st.spinner("Looking at your photo..."):
-                result = identify_photo(photo.getvalue(), photo.type or "image/jpeg", reply_language)
+                result = identify_photo(photo.getvalue(), photo.type or "image/jpeg",
+                                        reply_language, photo_question)
             st.session_state.photo_result = result if result else {"error": True}
             st.session_state.photo_result_id = photo_id
 
