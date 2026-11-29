@@ -14,6 +14,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - 🌐 **Multilingual:** replies in the same language the visitor uses
 - ✅ **Grounded answers:** the AI answers **only** from a curated, sourced knowledge base, and says "I don't know" when the information isn't there, instead of making things up
 - ⚖️ **Honest about uncertainty:** where sources disagree (for example, the age of Changu Narayan Temple), the guide says so
+- 📸 **What is this?** Take or upload a photo of a temple or square, and the AI recognizes the place, explains it from verified data and says how confident it is. If the photo doesn't match a known place, it says so honestly instead of guessing
 - 🗣️ **Talk to locals:** a two-way translator so tourists can talk with shopkeepers, drivers and temple caretakers. The tourist types in their language and the app shows it in large Nepali text with a pronunciation guide; the local replies in Nepali and the app translates it back
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
@@ -35,7 +36,8 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 
 1. Each heritage site is stored as a text file in the `data/` folder, with its sources and a "last checked" date.
 2. When a visitor asks a question, the app gives Google's Gemini model the knowledge base together with strict instructions to answer only from it.
-3. The answer is shown in a chat interface built with Streamlit.
+3. In photo mode, the image and the knowledge base are sent to Gemini together (multimodal AI), so the place is identified and explained from the same verified data.
+4. Everything is shown in a web interface built with Streamlit.
 
 ## Tech stack
 
