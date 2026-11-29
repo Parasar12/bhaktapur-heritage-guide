@@ -14,6 +14,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - 🌐 **Multilingual:** replies in the same language the visitor uses
 - ✅ **Grounded answers:** the AI answers **only** from a curated, sourced knowledge base, and says "I don't know" when the information isn't there, instead of making things up
 - ⚖️ **Honest about uncertainty:** where sources disagree (for example, the age of Changu Narayan Temple), the guide says so
+- 🗣️ **Talk to locals:** a two-way translator so tourists can talk with shopkeepers, drivers and temple caretakers. The tourist types in their language and the app shows it in large Nepali text with a pronunciation guide; the local replies in Nepali and the app translates it back
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
 - 👆 **One-tap exploring:** tap a place or a suggested question instead of typing

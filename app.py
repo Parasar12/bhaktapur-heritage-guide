@@ -1,4 +1,6 @@
 import os
+import json
+import html
 import pandas as pd
 import streamlit as st
 from google import genai
@@ -32,6 +34,20 @@ SUGGESTED_QUESTIONS = [
     "I have only 3 hours. Plan my visit.",
     "न्यातपोल मन्दिर कसले बनाएको हो?",
 ]
+
+# Languages a tourist can choose in the translator.
+# Left: what the visitor sees. Right: the name we give the AI.
+TOURIST_LANGUAGES = {
+    "中文 (Chinese)": "Simplified Chinese",
+    "English": "English",
+    "हिन्दी (Hindi)": "Hindi",
+    "日本語 (Japanese)": "Japanese",
+    "한국어 (Korean)": "Korean",
+    "ไทย (Thai)": "Thai",
+    "Français (French)": "French",
+    "Deutsch (German)": "German",
+    "Español (Spanish)": "Spanish",
+}
 
 
 # ---------- Load the data (only once, then remembered) ----------
@@ -71,6 +87,7 @@ if "messages" not in st.session_state:
 def ask(question):
     """Save a question so it gets answered on this run of the page."""
     st.session_state.pending_question = question
+    st.session_state.mode = "🛕 Heritage guide"
 
 
 # ---------- Sidebar ----------
@@ -99,20 +116,13 @@ st.title("🛕 Bhaktapur Heritage Guide")
 st.markdown("Your AI tour guide to Bhaktapur's temples, squares and crafts. "
             "**Ask in any language.**")
 
-col1, col2, col3 = st.columns(3)
-col1.metric("Heritage places", len(places))
-col2.metric("UNESCO sites", 2)
-col3.metric("Languages", "Any")
-
-with st.expander("🗺️ Map of the places"):
-    map_data = pd.DataFrame(
-        [{"lat": lat, "lon": lon} for lat, lon in LOCATIONS.values()]
-    )
-    st.map(map_data, zoom=12)
-    st.caption("Locations are approximate.")
+mode = st.radio("Mode", ["🛕 Heritage guide", "🗣️ Talk to locals"],
+                horizontal=True, label_visibility="collapsed", key="mode")
 
 
-# ---------- Ask the AI (with conversation memory and streaming) ----------
+# =====================================================================
+# MODE 1: HERITAGE GUIDE (chat)
+# =====================================================================
 def build_prompt(question):
     # Include the last few messages so the guide understands follow-up questions
     history = ""
@@ -153,32 +163,141 @@ def stream_answer(prompt):
     yield "Sorry, I couldn't reach the AI right now. Please try again in a minute."
 
 
-# ---------- Show the conversation ----------
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+if mode == "🛕 Heritage guide":
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Heritage places", len(places))
+    col2.metric("UNESCO sites", 2)
+    col3.metric("Languages", "Any")
 
-# Suggested question buttons, shown only at the start
-if len(st.session_state.messages) == 1:
-    st.write("**Try asking:**")
-    columns = st.columns(2)
-    for i, suggestion in enumerate(SUGGESTED_QUESTIONS):
-        columns[i % 2].button(suggestion, key=f"suggest_{i}", use_container_width=True,
-                              on_click=ask, args=(suggestion,))
+    with st.expander("🗺️ Map of the places"):
+        map_data = pd.DataFrame(
+            [{"lat": lat, "lon": lon} for lat, lon in LOCATIONS.values()]
+        )
+        st.map(map_data, zoom=12)
+        st.caption("Locations are approximate.")
 
-# A question can come from the chat box OR from a button
-typed_question = st.chat_input("Ask about Bhaktapur's heritage...")
-question = typed_question or st.session_state.pop("pending_question", None)
+    # Show the conversation so far
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
 
-if question:
-    prompt = build_prompt(question)
+    # Suggested question buttons, shown only at the start
+    if len(st.session_state.messages) == 1:
+        st.write("**Try asking:**")
+        columns = st.columns(2)
+        for i, suggestion in enumerate(SUGGESTED_QUESTIONS):
+            columns[i % 2].button(suggestion, key=f"suggest_{i}", use_container_width=True,
+                                  on_click=ask, args=(suggestion,))
 
-    st.session_state.messages.append({"role": "user", "content": question})
-    with st.chat_message("user"):
-        st.markdown(question)
+    # A question can come from the chat box OR from a button
+    typed_question = st.chat_input("Ask about Bhaktapur's heritage...")
+    question = typed_question or st.session_state.pop("pending_question", None)
 
-    with st.chat_message("assistant"):
-        answer = st.write_stream(stream_answer(prompt))
+    if question:
+        prompt = build_prompt(question)
 
-    st.session_state.messages.append({"role": "assistant", "content": answer})
-    st.rerun()
+        st.session_state.messages.append({"role": "user", "content": question})
+        with st.chat_message("user"):
+            st.markdown(question)
+
+        with st.chat_message("assistant"):
+            answer = st.write_stream(stream_answer(prompt))
+
+        st.session_state.messages.append({"role": "assistant", "content": answer})
+        st.rerun()
+
+
+# =====================================================================
+# MODE 2: TALK TO LOCALS (two-way translator)
+# =====================================================================
+def translate(text, target_language):
+    """Translate text and return (translation, pronunciation), or None if the AI is unavailable."""
+    prompt = f"""Translate the text below into {target_language}.
+It is part of a conversation between a tourist and a local person in Bhaktapur, Nepal,
+for example a shopkeeper, taxi driver or temple caretaker.
+Keep the translation natural, polite and simple, the way people really speak.
+
+Return JSON with exactly two keys:
+"translation": the translation, written in the normal script of {target_language}
+"pronunciation": how to say the translation out loud, written in English letters
+
+TEXT: {text}"""
+
+    for model_name in MODELS:
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(response_mime_type="application/json"),
+            )
+            data = json.loads(response.text)
+            return data.get("translation", ""), data.get("pronunciation", "")
+        except Exception:
+            continue  # this model is busy (or gave a bad reply), try the next one
+    return None
+
+
+def show_big(translation, pronunciation, flag):
+    """Show a translation in large text so the other person can read it easily."""
+    st.markdown(
+        f"""<div style="font-size:30px; line-height:1.4; padding:18px 22px;
+        background:#F3E6D3; border-left:6px solid #A63A2B; border-radius:12px;">
+        {flag} {html.escape(translation)}</div>""",
+        unsafe_allow_html=True,
+    )
+    if pronunciation:
+        st.caption("🔊 Say it like this: " + pronunciation)
+
+
+if mode == "🗣️ Talk to locals":
+    st.subheader("🗣️ Talk to locals")
+    st.write("Chat with shopkeepers, drivers and temple caretakers, even if you don't share a language. "
+             "Type, then **show your screen** to the other person.")
+
+    language_label = st.selectbox("Your language", list(TOURIST_LANGUAGES.keys()))
+    tourist_language = TOURIST_LANGUAGES[language_label]
+
+    # ----- Tourist -> Local -----
+    st.markdown("#### 1️⃣ You say")
+    tourist_text = st.text_area(f"Type in {tourist_language}", key="tourist_text",
+                                placeholder="e.g. 这个多少钱？  /  How much is this?")
+    if st.button("Translate to Nepali 🇳🇵", type="primary", use_container_width=True):
+        if tourist_text.strip():
+            with st.spinner("Translating..."):
+                result = translate(tourist_text, "Nepali")
+            st.session_state.to_local = result if result else ("error", "")
+        else:
+            st.warning("Please type something first.")
+
+    if "to_local" in st.session_state:
+        translation, pronunciation = st.session_state.to_local
+        if translation == "error":
+            st.error("Sorry, I couldn't reach the AI right now. Please try again in a minute.")
+        else:
+            st.write("**Show this to the local person:**")
+            show_big(translation, pronunciation, "🇳🇵")
+
+    st.divider()
+
+    # ----- Local -> Tourist -----
+    st.markdown("#### 2️⃣ They reply")
+    local_text = st.text_area("स्थानीय व्यक्ति यहाँ नेपालीमा लेख्नुहोस् (Local person types in Nepali here)",
+                              key="local_text", placeholder="जस्तै: यो पाँच सय रुपैयाँ हो।")
+    if st.button(f"Translate to {tourist_language}", type="primary", use_container_width=True):
+        if local_text.strip():
+            with st.spinner("Translating..."):
+                result = translate(local_text, tourist_language)
+            st.session_state.to_tourist = result if result else ("error", "")
+        else:
+            st.warning("कृपया पहिले केही लेख्नुहोस्। (Please type something first.)")
+
+    if "to_tourist" in st.session_state:
+        translation, pronunciation = st.session_state.to_tourist
+        if translation == "error":
+            st.error("Sorry, I couldn't reach the AI right now. Please try again in a minute.")
+        else:
+            st.write("**They said:**")
+            show_big(translation, "", "💬")
+
+    st.caption("Translations are made by AI and may not be perfect. "
+               "For prices and important details, double-check with the person.")
