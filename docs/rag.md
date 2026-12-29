@@ -29,19 +29,26 @@ All of it is in `rag.py`.
 
 **Search test** (`python evaluate.py search`): is the passage with the answer among the 8 that are sent?
 
-| | Word search only |
-|---|---|
-| English (37 questions) | 92% |
-| Nepali (12) | 0% |
-| Hindi, Chinese, Japanese and French (6) | 0% |
-| Follow-ups (6) | 67% |
+| Hit rate | Words | Meaning | Both |
+|---|---|---|---|
+| All (61 questions) | 62% | 98% | 100% |
+| English (37) | 92% | 100% | 100% |
+| Nepali (12) | 0% | 100% | 100% |
+| Hindi, Chinese, Japanese and French (6) | 0% | 100% | 100% |
+| Follow-ups (6) | 67% | 83% | 100% |
 
-This is the baseline. The meaning search and the two together still have to be measured, which needs a Gemini API key.
+These meaning scores come from a **stand-in**, the free model `intfloat/multilingual-e5-small`, because there was no Gemini API key when this was built. Run `python evaluate.py search` to get the scores for Gemini's model, and use those in a report about the app.
+
+Two things to notice:
+
+- The word search finds nothing for questions in other languages. The meaning search is what makes the guide work in Nepali.
+- Both together find the most, but do not rank best. The right passage came a little higher with meaning alone (average rank score, MRR: 0.88 against 0.84). The extra hit for both is one follow-up question, so the gain is small.
 
 **Answer test** (`python evaluate.py answers`): RAG against sending everything, on correct answers, seconds and prompt size. Not run yet. By a rough count of 4 characters per token, RAG sends about 1,900 tokens per question instead of about 11,800.
 
 ## Limits to mention in a report
 
+- 61 questions is a small test, and 100% on it does not mean the search never misses.
 - The questions were written by someone who had read the place files, so real visitors' questions may be harder.
 - The Nepali, Hindi, Chinese, Japanese and French questions should be checked by speakers of those languages.
 - Correct answers are judged by a second AI model, which can be wrong. Read a sample yourself.
