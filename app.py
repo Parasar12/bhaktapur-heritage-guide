@@ -1,5 +1,6 @@
 import os
 import json
+import base64
 import html
 import hashlib
 import pandas as pd
@@ -78,6 +79,14 @@ if "messages" not in st.session_state:
     ]
 
 
+AVATARS = {"user": ":material/person:", "assistant": ":material/temple_hindu:"}
+
+
+def new_chat():
+    """Forget the conversation and keep only the greeting."""
+    st.session_state.messages = st.session_state.messages[:1]
+
+
 def ask(question):
     """Save a question so it gets answered on this run of the page."""
     st.session_state.pending_question = question
@@ -89,7 +98,16 @@ MODE_INFO = [
     ("guide", "🛕 Heritage guide", "Chat with your AI guide"),
     ("photo", "📸 What is this?", "Identify a place from a photo"),
     ("talk", "🗣️ Talk to locals", "Translate a conversation"),
+    ("places", "📍 Places", "Browse every place, with a map"),
 ]
+
+# The menu, in the order it is shown: short name and icon for each feature
+MENU = {
+    "guide": ("Ask", ":material/chat:"),
+    "places": ("Places", ":material/temple_hindu:"),
+    "photo": ("Photo", ":material/photo_camera:"),
+    "talk": ("Translate", ":material/translate:"),
+}
 
 if "mode" not in st.session_state:
     st.session_state.mode = "🛕 Heritage guide"
@@ -99,74 +117,47 @@ def set_mode(new_mode):
     st.session_state.mode = new_mode
 
 
-# Make the feature buttons large, like cards
-st.markdown("""
-<style>
-[class*="st-key-mode_"] button {
-    min-height: 80px;
-    border-radius: 14px;
-}
-[class*="st-key-mode_"] button p {
-    font-size: 18px;
-    font-weight: 600;
-}
-</style>
-""", unsafe_allow_html=True)
+# ---------- The look of the page (see style.css) ----------
+@st.cache_data
+def load_look(css_version):
+    """The styles, with the picture for the top of the page built in."""
+    with open("style.css", encoding="utf-8") as f:
+        css = f.read()
+    with open("assets/bhaktapur.svg", "rb") as f:
+        picture = base64.b64encode(f.read()).decode()
+    return f'<style>:root {{ --picture: url("data:image/svg+xml;base64,{picture}"); }}\n{css}</style>'
 
 
-# ---------- Sidebar ----------
 @st.cache_data
 def load_place_info():
     return load_places()
 
 
+st.html(load_look(os.path.getmtime("style.css")))
 place_info = load_place_info()
-
-with st.sidebar:
-    st.header("📍 Explore a place")
-    st.caption("Tap a place to learn about it")
-    for area in AREAS:
-        names = [place["name"] for place in place_info if place["area"] == area]
-        # Only the first group starts open, so the list stays short
-        with st.expander(f"{area} ({len(names)})", expanded=area == AREAS[0]):
-            for name in names:
-                st.button(name, key="place_" + name, use_container_width=True,
-                          on_click=ask, args=(f"Tell me about {name}.",))
-
-    st.divider()
-    if st.button("🔄 Start a new chat", use_container_width=True):
-        st.session_state.messages = st.session_state.messages[:1]
-        st.rerun()
-
-    st.divider()
-    st.caption("Answers come only from verified sources (UNESCO, Wikipedia, "
-               "travel guides). Fees and timings can change, so please confirm on site.")
-    st.caption("Built by Parasar Neupane · Changu Narayan, Bhaktapur")
-
+mode = st.session_state.mode
 
 # ---------- Header ----------
-st.title("🛕 Bhaktapur Heritage Guide")
-st.markdown("Your AI tour guide to Bhaktapur's temples, squares and crafts. "
-            "**Ask in any language.**")
+# The large picture is only for the first page. After that a small one leaves more room to read.
+just_arrived = (mode == "🛕 Heritage guide" and len(st.session_state.messages) == 1
+                and "pending_question" not in st.session_state)
+if just_arrived:
+    st.html(f"""<div class="hero hero-full"><div class="hero-inner">
+        <h1>Bhaktapur Heritage Guide</h1>
+        <p>Ask about {len(place_info)} temples, squares and museums, in any language.</p>
+        </div></div>""")
+else:
+    st.html("""<div class="hero hero-small"><div class="hero-inner">
+        <h1>Bhaktapur Heritage Guide</h1></div></div>""")
 
-col1, col2, col3 = st.columns(3)
-col1.metric("Heritage places", len(places))
-col2.metric("UNESCO sites", 2)
-col3.metric("Languages", "Any")
-
-# The three features, as big cards
-feature_columns = st.columns(3)
-for column, (slug, label, description) in zip(feature_columns, MODE_INFO):
-    with column:
-        is_active = st.session_state.mode == label
-        st.button(label, key="mode_" + slug, use_container_width=True,
-                  type="primary" if is_active else "secondary",
+# ---------- Menu ----------
+MODES = {slug: (label, description) for slug, label, description in MODE_INFO}
+with st.container(key="nav", horizontal=True):
+    for slug, (short_name, icon) in MENU.items():
+        label, description = MODES[slug]
+        st.button(short_name, key="mode_" + slug, icon=icon, help=description, width="stretch",
+                  type="primary" if mode == label else "secondary",
                   on_click=set_mode, args=(label,))
-        st.markdown(f"<p style='text-align:center; font-size:13px; opacity:0.75;'>{description}</p>",
-                    unsafe_allow_html=True)
-
-st.divider()
-mode = st.session_state.mode
 
 
 # =====================================================================
@@ -214,12 +205,12 @@ def show_sources(answer, found):
         for number, passage in cited.items():
             links = ", ".join(f"[{name}]({url})" for name, url in passage["sources"])
             lines.append(f"**[{number}]** {passage['place']}: {links}")
-        st.caption("📚 Sources  \n" + "  \n".join(lines))
-    with st.expander("🔎 How I found this"):
+        st.caption("**Sources**  \n" + "  \n".join(lines))
+    with st.expander("How I found this", icon=":material/search:"):
         st.caption(f"The search picked these {len(found)} passages, best match first. "
                    "Only these, and a short list of all the places, were given to the AI.")
         for number, passage in enumerate(found, start=1):
-            used = " ✅ used in the answer" if number in cited else ""
+            used = " · used in the answer" if number in cited else ""
             st.markdown(f"**[{number}] {passage['place']}**{used}")
             st.text(passage["text"])
 
@@ -242,55 +233,91 @@ def stream_answer(prompt):
     yield "Sorry, I couldn't reach the AI right now. Please try again in a minute."
 
 
-if mode == "🛕 Heritage guide":
-    with st.expander("🗺️ Map of the places"):
-        map_data = pd.DataFrame(
-            [{"name": place["name"], "lat": place["position"][0], "lon": place["position"][1]}
-             for place in place_info if place["position"]]
-        )
-        st.pydeck_chart(pdk.Deck(
-            map_style=None,  # follow the app's light or dark theme
-            initial_view_state=pdk.ViewState(latitude=27.68, longitude=85.45, zoom=11),
-            layers=[pdk.Layer("ScatterplotLayer", map_data, get_position="[lon, lat]",
-                              get_fill_color=[166, 58, 43, 200], get_radius=30,
-                              radius_min_pixels=6, radius_max_pixels=14, pickable=True)],
-            tooltip={"text": "{name}"},
-        ))
-        not_on_map = [place["name"] for place in place_info if not place["position"]]
-        st.caption("Tap a dot to see its name, and zoom in for the old city. Locations are approximate."
-                   + (" Not on the map yet: " + ", ".join(not_on_map) + "." if not_on_map else ""))
+def show_chat_box():
+    st.chat_input("Ask about Bhaktapur's heritage...", key="typed_question",
+                  on_submit=lambda: ask(st.session_state.typed_question))
 
-    # Show the conversation so far
-    for message in st.session_state.messages:
-        with st.chat_message(message["role"]):
+
+if mode == "🛕 Heritage guide":
+    # Show the conversation so far (the first message is the greeting below)
+    for message in st.session_state.messages[1:]:
+        with st.chat_message(message["role"], avatar=AVATARS[message["role"]]):
             st.markdown(message["content"])
             if message.get("found"):
                 show_sources(message["content"], message["found"])
 
-    # Suggested question buttons, shown only at the start
-    if len(st.session_state.messages) == 1:
-        st.write("**Try asking:**")
-        columns = st.columns(2)
-        for i, suggestion in enumerate(SUGGESTED_QUESTIONS):
-            columns[i % 2].button(suggestion, key=f"suggest_{i}", use_container_width=True,
-                                  on_click=ask, args=(suggestion,))
+    # Suggested questions, shown only at the start
+    if just_arrived:
+        st.subheader("Namaste! What would you like to know?")
+        with st.container():  # inside a container, the chat box stays here instead of at the bottom
+            show_chat_box()
+        with st.container(key="suggestions"):
+            for i, suggestion in enumerate(SUGGESTED_QUESTIONS):
+                st.button(suggestion, key=f"suggest_{i}", width="stretch",
+                          icon=":material/arrow_forward:", icon_position="right",
+                          on_click=ask, args=(suggestion,))
+        st.caption("Answers come only from checked sources such as UNESCO, Wikipedia and travel guides. "
+                   "Fees and opening times can change, so please confirm on site.  \n"
+                   "Built by Parasar Neupane · Changu Narayan, Bhaktapur")
 
-    # A question can come from the chat box OR from a button
-    typed_question = st.chat_input("Ask about Bhaktapur's heritage...")
-    question = typed_question or st.session_state.pop("pending_question", None)
+    else:
+        show_chat_box()
+
+    # A question can come from the chat box OR from a button. Both are saved by ask()
+    question = st.session_state.pop("pending_question", None)
 
     if question:
         prompt, found = prepare_question(question)
 
         st.session_state.messages.append({"role": "user", "content": question})
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar=AVATARS["user"]):
             st.markdown(question)
 
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar=AVATARS["assistant"]):
             answer = st.write_stream(stream_answer(prompt))
 
         st.session_state.messages.append({"role": "assistant", "content": answer, "found": found})
         st.rerun()
+
+    if not just_arrived:
+        st.button("Start a new chat", icon=":material/refresh:", type="tertiary", on_click=new_chat)
+
+
+# =====================================================================
+# PLACES (browse by area, with a map)
+# =====================================================================
+if mode == "📍 Places":
+    st.subheader("Places to explore")
+    area = st.pills("Area", AREAS, default=AREAS[0], key="area", label_visibility="collapsed")
+    # With no area chosen, every place is shown
+    shown = [place for place in place_info if area is None or place["area"] == area]
+
+    on_map = [place for place in shown if place["position"]]
+    map_data = pd.DataFrame(
+        [{"name": place["name"], "lat": place["position"][0], "lon": place["position"][1]} for place in on_map]
+    )
+    view = pdk.data_utils.compute_view(map_data[["lon", "lat"]])
+    view.zoom = min(view.zoom - 0.6, 15)  # step back a little, so no dot sits on the edge
+    st.pydeck_chart(pdk.Deck(
+        map_style=None,  # follow the app's light or dark theme
+        initial_view_state=view,
+        layers=[pdk.Layer("ScatterplotLayer", map_data, get_position="[lon, lat]",
+                          get_fill_color=[168, 50, 31, 230], get_line_color=[255, 255, 255],
+                          stroked=True, line_width_min_pixels=2, get_radius=30,
+                          radius_min_pixels=8, radius_max_pixels=14, pickable=True)],
+        tooltip={"text": "{name}"},
+    ), height=240)
+    not_on_map = [place["name"] for place in shown if not place["position"]]
+    st.caption("Tap a dot to see its name. Locations are approximate."
+               + (" Not on the map yet: " + ", ".join(not_on_map) + "." if not_on_map else ""))
+
+    with st.container(key="place_list"):
+        for i, place in enumerate(shown):
+            with st.container(border=True, key=f"card_{i}"):
+                st.markdown(f"### {place['name']}")
+                st.markdown(place["about"])
+                st.button("Ask the guide", key="place_" + place["name"], icon=":material/arrow_forward:",
+                          icon_position="right", on_click=ask, args=(f"Tell me about {place['name']}.",))
 
 
 # =====================================================================
@@ -323,20 +350,15 @@ TEXT: {text}"""
     return None
 
 
-def show_big(translation, pronunciation, flag):
+def show_big(translation, pronunciation):
     """Show a translation in large text so the other person can read it easily."""
-    st.markdown(
-        f"""<div style="font-size:30px; line-height:1.4; padding:18px 22px;
-        background:#F3E6D3; border-left:6px solid #A63A2B; border-radius:12px;">
-        {flag} {html.escape(translation)}</div>""",
-        unsafe_allow_html=True,
-    )
+    st.html(f'<div class="say">{html.escape(translation)}</div>')
     if pronunciation:
-        st.caption("🔊 Say it like this: " + pronunciation)
+        st.markdown(f":material/volume_up: Say it like this: **{pronunciation}**")
 
 
 if mode == "🗣️ Talk to locals":
-    st.subheader("🗣️ Talk to locals")
+    st.subheader("Talk to locals")
     st.write("Chat with shopkeepers, drivers and temple caretakers, even if you don't share a language. "
              "Type, then **show your screen** to the other person.")
 
@@ -344,10 +366,10 @@ if mode == "🗣️ Talk to locals":
     tourist_language = TOURIST_LANGUAGES[language_label]
 
     # ----- Tourist -> Local -----
-    st.markdown("#### 1️⃣ You say")
+    st.markdown("#### You say")
     tourist_text = st.text_area(f"Type in {tourist_language}", key="tourist_text",
                                 placeholder="e.g. 这个多少钱？  /  How much is this?")
-    if st.button("Translate to Nepali 🇳🇵", type="primary", use_container_width=True):
+    if st.button("Translate to Nepali", type="primary", use_container_width=True):
         if tourist_text.strip():
             with st.spinner("Translating..."):
                 result = translate(tourist_text, "Nepali")
@@ -361,12 +383,12 @@ if mode == "🗣️ Talk to locals":
             st.error("Sorry, I couldn't reach the AI right now. Please try again in a minute.")
         else:
             st.write("**Show this to the local person:**")
-            show_big(translation, pronunciation, "🇳🇵")
+            show_big(translation, pronunciation)
 
     st.divider()
 
     # ----- Local -> Tourist -----
-    st.markdown("#### 2️⃣ They reply")
+    st.markdown("#### They reply")
     local_text = st.text_area("स्थानीय व्यक्ति यहाँ नेपालीमा लेख्नुहोस् (Local person types in Nepali here)",
                               key="local_text", placeholder="जस्तै: यो पाँच सय रुपैयाँ हो।")
     if st.button(f"Translate to {tourist_language}", type="primary", use_container_width=True):
@@ -383,7 +405,7 @@ if mode == "🗣️ Talk to locals":
             st.error("Sorry, I couldn't reach the AI right now. Please try again in a minute.")
         else:
             st.write("**They said:**")
-            show_big(translation, "", "💬")
+            show_big(translation, "")
 
     st.caption("Translations are made by AI and may not be perfect. "
                "For prices and important details, double-check with the person.")

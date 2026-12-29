@@ -1,7 +1,15 @@
 [theme]
-# Colours inspired by Bhaktapur's brick temples and carved wood
-primaryColor = "#A63A2B"
-backgroundColor = "#FFFAF3"
-secondaryBackgroundColor = "#F3E6D3"
-textColor = "#2E1F16"
-font = "sans serif"
+# Colours from Bhaktapur: brick red, marigold and dark carved wood, on plain white
+primaryColor = "#A8321F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFF1D2"
+textColor = "#2B1512"
+borderColor = "#E6D3C6"
+linkColor = "#A8321F"
+baseRadius = "10px"
+showWidgetBorder = true
+
+# Both typefaces include Nepali (Devanagari) letters
+font = "Mukta:https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap, sans-serif"
+headingFont = "'Yatra One':https://fonts.googleapis.com/css2?family=Yatra+One&display=swap, Mukta, sans-serif"
+headingFontWeights = [400, 400, 400, 400, 400, 400]

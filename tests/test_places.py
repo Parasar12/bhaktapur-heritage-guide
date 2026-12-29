@@ -24,3 +24,8 @@ def test_every_file_has_sources_and_a_check_date():
         text = open(path, encoding="utf-8").read()
         assert "https://" in text.split("Sources:")[1], path
         assert "Last checked: 20" in text, path
+
+
+def test_every_place_has_a_short_description():
+    for place in PLACES:
+        assert 20 < len(place["about"]) < 200, place["name"]
