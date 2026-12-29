@@ -4,6 +4,7 @@ import html
 import hashlib
 import pandas as pd
 from places import AREAS, load_places
+import rag
 import pydeck as pdk
 import streamlit as st
 from google import genai
@@ -171,26 +172,56 @@ mode = st.session_state.mode
 # =====================================================================
 # MODE 1: HERITAGE GUIDE (chat)
 # =====================================================================
-def build_prompt(question):
+@st.cache_resource
+def load_search_index(index_version):
+    """The passages and their embeddings (None if index/embeddings.npz is missing or out of date).
+
+    index_version is the time the index file last changed, so a new index is loaded right away.
+    """
+    passages = rag.load_passages()
+    return passages, rag.load_vectors(passages)
+
+
+def recent_conversation():
     # Include the last few messages so the guide understands follow-up questions
     history = ""
     for message in st.session_state.messages[-6:]:
         speaker = "Visitor" if message["role"] == "user" else "Guide"
-        history += f"{speaker}: {message['content']}\n"
+        history += f"{speaker}: {rag.remove_citations(message['content'])}\n"
+    return history
 
-    return f"""You are a friendly tour guide for Bhaktapur, Nepal.
-Answer the visitor's question using ONLY the information below.
-If the answer is not in the information, say you don't know.
-Reply in the same language the visitor uses.
-Keep answers clear and well organised. Use short paragraphs or bullet points.
 
-INFORMATION:
-{knowledge}
+def prepare_question(question):
+    """Return the prompt, and the passages it uses (None if the whole knowledge base is sent)."""
+    index_version = os.path.getmtime(rag.INDEX_FILE) if os.path.exists(rag.INDEX_FILE) else None
+    passages, vectors = load_search_index(index_version)
+    if vectors is not None:
+        earlier_questions = [m["content"] for m in st.session_state.messages if m["role"] == "user"]
+        previous_question = earlier_questions[-1] if earlier_questions else None
+        try:
+            found = rag.find_passages(client, question, previous_question, passages, vectors)
+            return rag.build_prompt(question, recent_conversation(), found, passages), found
+        except Exception:
+            pass  # the search is not available right now, so send everything instead
+    return rag.build_full_prompt(question, recent_conversation(), knowledge), None
 
-CONVERSATION SO FAR:
-{history}
 
-VISITOR'S NEW QUESTION: {question}"""
+def show_sources(answer, found):
+    """Under an answer: the sources it cites, and the passages the search found."""
+    cited = rag.cited_passages(answer, found)
+    if cited:
+        lines = []
+        for number, passage in cited.items():
+            links = ", ".join(f"[{name}]({url})" for name, url in passage["sources"])
+            lines.append(f"**[{number}]** {passage['place']}: {links}")
+        st.caption("📚 Sources  \n" + "  \n".join(lines))
+    with st.expander("🔎 How I found this"):
+        st.caption(f"The search picked these {len(found)} passages, best match first. "
+                   "Only these, and a short list of all the places, were given to the AI.")
+        for number, passage in enumerate(found, start=1):
+            used = " ✅ used in the answer" if number in cited else ""
+            st.markdown(f"**[{number}] {passage['place']}**{used}")
+            st.text(passage["text"])
 
 
 def stream_answer(prompt):
@@ -233,6 +264,8 @@ if mode == "🛕 Heritage guide":
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
+            if message.get("found"):
+                show_sources(message["content"], message["found"])
 
     # Suggested question buttons, shown only at the start
     if len(st.session_state.messages) == 1:
@@ -247,7 +280,7 @@ if mode == "🛕 Heritage guide":
     question = typed_question or st.session_state.pop("pending_question", None)
 
     if question:
-        prompt = build_prompt(question)
+        prompt, found = prepare_question(question)
 
         st.session_state.messages.append({"role": "user", "content": question})
         with st.chat_message("user"):
@@ -256,7 +289,7 @@ if mode == "🛕 Heritage guide":
         with st.chat_message("assistant"):
             answer = st.write_stream(stream_answer(prompt))
 
-        st.session_state.messages.append({"role": "assistant", "content": answer})
+        st.session_state.messages.append({"role": "assistant", "content": answer, "found": found})
         st.rerun()
 
 

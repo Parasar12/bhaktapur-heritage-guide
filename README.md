@@ -18,6 +18,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - ⚖️ **Honest about uncertainty:** where sources disagree (for example, the age of Changu Narayan Temple), the guide says so
 - 📸 **What is this?** Take or upload a photo of a temple or square, and the AI recognizes the place, explains it from verified data and says how confident it is. If the photo doesn't match a known place, it says so honestly instead of guessing
 - 🗣️ **Talk to locals:** a two-way translator so tourists can talk with shopkeepers, drivers and temple caretakers. The tourist types in their language and the app shows it in large Nepali text with a pronunciation guide; the local replies in Nepali and the app translates it back
+- 🔎 **Smart search (RAG):** finds the few passages that matter for each question, answers only from them, and shows the sources and the passages it used
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
 - 👆 **One-tap exploring:** tap a place or a suggested question instead of typing
@@ -36,7 +37,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - **Changunarayan and Nagarkot:** Changu Museum, Changu Narayan Temple, Living Traditions Museum, Nagarkot
 - **Suryabinayak and the south:** Anantalingeshwor Mahadev Temple, Ashapuri Mahadev Temple, Doleshwor Mahadev Temple, Kailashnath Mahadev Statue, Ranikot, Suryavinayak Temple
 
-To add a place, add one text file to `data/`. The top lines give its name, area and map position (see `places.py`), and the sidebar, map and AI guide pick it up.
+To add a place, add one text file to `data/` and run `python build_index.py`. The top lines give its name, area and map position (see `places.py`), and the sidebar, map and AI guide pick it up.
 
 ## How it works
 
@@ -45,11 +46,31 @@ To add a place, add one text file to `data/`. The top lines give its name, area 
 3. In photo mode, the image and the knowledge base are sent to Gemini together (multimodal AI), so the place is identified and explained from the same verified data.
 4. Everything is shown in a web interface built with Streamlit.
 
+## Smart search (RAG)
+
+Once the search index is built, step 2 above changes: the app first **finds** the 8 best passages, by meaning and by words, and gives Gemini only those plus a one-line list of all the places. Answers cite their passages, and "How I found this" under each answer shows what the search picked. If the index is missing or out of date, or the search can't be reached, the app sends the whole knowledge base as before.
+
+Build the index once, and again after any change in `data/`, then commit `index/embeddings.npz`:
+
+```
+python build_index.py
+```
+
+Test it with the 69 questions in `evaluation/questions.json`:
+
+```
+python evaluate.py search
+python evaluate.py answers
+```
+
+[docs/rag.md](docs/rag.md) explains how each part works and why it was built this way.
+
 ## Tech stack
 
 - **Python**
 - **Streamlit** for the web interface
-- **Google Gemini API** (`google-genai`) as the large language model
+- **Google Gemini API** (`google-genai`) as the large language model, and for the embeddings behind the search
+- **NumPy** to compare the embeddings
 
 ## Run it yourself
 
@@ -72,7 +93,6 @@ Information was collected from the UNESCO World Heritage Centre, Wikipedia and p
 
 - Add heritage sites from the rest of the Kathmandu Valley
 - Add local stories collected from people living around the sites
-- Smarter search (RAG) so the guide can scale to hundreds of places
 - Voice input and audio answers for visitors on the move
 
 ## Author
