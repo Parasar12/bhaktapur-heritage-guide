@@ -21,18 +21,22 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
 - 👆 **One-tap exploring:** tap a place or a suggested question instead of typing
-- 🗺️ **Interactive map** of all the heritage sites
+- 🗺️ **Interactive map** of the heritage sites: tap a dot to see its name
 - 🎨 **Heritage theme** inspired by Bhaktapur's brick temples and carved wood
 - 🔁 **Model fallback:** if one AI model is busy, the app automatically tries the next one
 
 ## Places covered
 
-- Changu Narayan Temple
-- Bhaktapur Durbar Square
-- Nyatapola Temple
-- 55 Window Palace
-- Dattatreya Square and the Peacock Window
-- Pottery Square
+32 places across Bhaktapur District, grouped by area in the sidebar:
+
+- **Durbar Square and Taumadhi:** 55 Window Palace, Bhairavnath Temple, Bhaktapur Durbar Square, National Art Museum, Nyatapola Temple, Tadhunchen Bahal, Til Madhav Narayan Temple, Vatsala Durga Temple
+- **Dattatreya and the east:** Bhimsen Temple, Brass and Bronze Museum, Dattatreya Square, Nava Durga Temple and the Navadurga Dance, Wakupati Narayan Temple, Woodcarving Museum
+- **Squares, ponds and river:** Hanuman Ghat, Khalna Tole, Pottery Square, Siddha Pokhari
+- **Madhyapur Thimi:** Madhyapur Thimi and Balkumari Temple, Mahalaxmi Temple of Bode, Nil Barahi Temple, Siddhi Ganesh Temple
+- **Changunarayan and Nagarkot:** Changu Museum, Changu Narayan Temple, Living Traditions Museum, Nagarkot
+- **Suryabinayak and the south:** Anantalingeshwor Mahadev Temple, Ashapuri Mahadev Temple, Doleshwor Mahadev Temple, Kailashnath Mahadev Statue, Ranikot, Suryavinayak Temple
+
+To add a place, add one text file to `data/`. The top lines give its name, area and map position (see `places.py`), and the sidebar, map and AI guide pick it up.
 
 ## How it works
 
@@ -66,7 +70,7 @@ Information was collected from the UNESCO World Heritage Centre, Wikipedia and p
 
 ## Future plans
 
-- Add more heritage sites across the Kathmandu Valley
+- Add heritage sites from the rest of the Kathmandu Valley
 - Add local stories collected from people living around the sites
 - Smarter search (RAG) so the guide can scale to hundreds of places
 - Voice input and audio answers for visitors on the move

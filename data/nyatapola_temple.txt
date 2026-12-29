@@ -1,4 +1,6 @@
 Place: Nyatapola Temple
+Area: Durbar Square and Taumadhi
+Map: 27.6713, 85.4294
 Location: Taumadhi Square, central Bhaktapur (a short walk from Bhaktapur Durbar Square).
 Part of: The Bhaktapur Durbar Square area of the Kathmandu Valley World Heritage Site.
 Dedicated to: Goddess Siddhi Lakshmi, a powerful form of the mother goddess and the family deity of the Malla kings. The image inside is kept hidden; only special priests may enter.

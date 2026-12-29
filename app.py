@@ -3,9 +3,12 @@ import json
 import html
 import hashlib
 import pandas as pd
+import pydeck as pdk
 import streamlit as st
 from google import genai
 from google.genai import types
+
+from places import AREAS, load_places
 
 # ---------- Page setup ----------
 st.set_page_config(page_title="Bhaktapur Heritage Guide", page_icon="🛕", layout="centered")
@@ -17,16 +20,6 @@ MODELS = [
     "gemini-3.1-flash-lite",
     "gemini-2.5-flash-lite",
 ]
-
-# Approximate map locations of each place (latitude, longitude)
-LOCATIONS = {
-    "Changu Narayan Temple": (27.7163, 85.4279),
-    "Bhaktapur Durbar Square": (27.6720, 85.4281),
-    "55 Window Palace": (27.6723, 85.4286),
-    "Nyatapola Temple": (27.6713, 85.4294),
-    "Dattatreya Square": (27.6733, 85.4352),
-    "Pottery Square": (27.6703, 85.4275),
-}
 
 # Questions shown as buttons when the chat starts
 SUGGESTED_QUESTIONS = [
@@ -122,14 +115,23 @@ st.markdown("""
 
 
 # ---------- Sidebar ----------
+@st.cache_data
+def load_place_info():
+    return load_places()
+
+
+place_info = load_place_info()
+
 with st.sidebar:
     st.header("📍 Explore a place")
     st.caption("Tap a place to learn about it")
-    for place in places:
-        # Use only the main name, e.g. "Pottery Square" instead of "Pottery Square (Talako / Talakwa)"
-        short_name = place.split(" (")[0]
-        st.button(short_name, key="place_" + short_name, use_container_width=True,
-                  on_click=ask, args=(f"Tell me about {short_name}.",))
+    for area in AREAS:
+        names = [place["name"] for place in place_info if place["area"] == area]
+        # Only the first group starts open, so the list stays short
+        with st.expander(f"{area} ({len(names)})", expanded=area == AREAS[0]):
+            for name in names:
+                st.button(name, key="place_" + name, use_container_width=True,
+                          on_click=ask, args=(f"Tell me about {name}.",))
 
     st.divider()
     if st.button("🔄 Start a new chat", use_container_width=True):
@@ -213,10 +215,20 @@ def stream_answer(prompt):
 if mode == "🛕 Heritage guide":
     with st.expander("🗺️ Map of the places"):
         map_data = pd.DataFrame(
-            [{"lat": lat, "lon": lon} for lat, lon in LOCATIONS.values()]
+            [{"name": place["name"], "lat": place["position"][0], "lon": place["position"][1]}
+             for place in place_info if place["position"]]
         )
-        st.map(map_data, zoom=12)
-        st.caption("Locations are approximate.")
+        st.pydeck_chart(pdk.Deck(
+            map_style=None,  # follow the app's light or dark theme
+            initial_view_state=pdk.ViewState(latitude=27.68, longitude=85.45, zoom=11),
+            layers=[pdk.Layer("ScatterplotLayer", map_data, get_position="[lon, lat]",
+                              get_fill_color=[166, 58, 43, 200], get_radius=30,
+                              radius_min_pixels=6, radius_max_pixels=14, pickable=True)],
+            tooltip={"text": "{name}"},
+        ))
+        not_on_map = [place["name"] for place in place_info if not place["position"]]
+        st.caption("Tap a dot to see its name, and zoom in for the old city. Locations are approximate."
+                   + (" Not on the map yet: " + ", ".join(not_on_map) + "." if not_on_map else ""))
 
     # Show the conversation so far
     for message in st.session_state.messages:
