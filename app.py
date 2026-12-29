@@ -3,12 +3,11 @@ import json
 import html
 import hashlib
 import pandas as pd
+from places import AREAS, load_places
 import pydeck as pdk
 import streamlit as st
 from google import genai
 from google.genai import types
-
-from places import AREAS, load_places
 
 # ---------- Page setup ----------
 st.set_page_config(page_title="Bhaktapur Heritage Guide", page_icon="🛕", layout="centered")
