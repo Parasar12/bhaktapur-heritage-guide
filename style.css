@@ -1,0 +1,106 @@
+/* The look of the app. Colours and fonts are set in .streamlit/config.toml,
+   and the photo at the top is static/photos/header.jpg.
+   A class like .st-key-nav belongs to the st.container(key="nav") in app.py. */
+
+/* ---------- Page ---------- */
+.stMain { overflow-x: clip; }
+.stMainBlockContainer { max-width: 860px; padding: 0 20px 48px; }
+.stBottomBlockContainer, [data-testid="stBottomBlockContainer"] { max-width: 860px; padding: 8px 20px 20px; }
+.stAppHeader { background: transparent; }
+
+/* ---------- Picture at the top ---------- */
+.hero {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    /* The dark layer over the photo keeps the title easy to read */
+    background: radial-gradient(ellipse 34% 95% at 61% 48%, rgb(20 12 14 / .74) 30%, transparent),
+                url("app/static/photos/header.jpg") 50% 4% / cover no-repeat #2B1512;
+    color: #FFFFFF;
+}
+.hero-inner { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+.hero h1 { font-family: "Yatra One", Mukta, sans-serif; font-weight: 400; font-size: 52px; line-height: 1.05; padding: 0; margin: 0; max-width: 9em; color: inherit; }
+.hero p { font-size: 19px; line-height: 1.4; margin: 12px 0 0; max-width: 23em; }
+.hero-full { height: 420px; }
+/* The title sits between the two temples */
+.hero-full .hero-inner { padding-top: 120px; }
+.hero-full .hero-inner > * { margin-left: 50%; }
+.hero-small { height: 128px; }
+.hero-small .hero-inner { padding-top: 40px; }
+.hero-small h1 { font-size: 30px; max-width: none; }
+.hero-small {
+    background-image: linear-gradient(to right, rgb(30 12 8 / .85) 45%, rgb(30 12 8 / .15) 75%), url("app/static/photos/header.jpg");
+    background-position: 50% 16%;
+}
+.hero-small { border-bottom: 6px solid #F7A823; }
+
+/* ---------- Menu ---------- */
+.st-key-nav { flex-wrap: nowrap !important; gap: 8px !important; }
+.st-key-nav > div { flex: 1 1 0 !important; min-width: 0 !important; }
+.st-key-nav button { min-height: 52px; padding: 6px 4px; border-color: transparent; }
+.st-key-nav button p { font-size: 17px; font-weight: 600; }
+.st-key-nav button[kind="secondary"] { background: #FFF1D2; }
+.st-key-nav button[kind="secondary"]:hover { background: #FFE2A6; }
+
+/* ---------- Rows you can tap: suggested questions ---------- */
+.st-key-suggestions { gap: 0 !important; border-top: 1px solid #E6D3C6; }
+.st-key-suggestions button {
+    justify-content: flex-start; text-align: left; min-height: 54px; padding: 8px 4px;
+    border: 0; border-bottom: 1px solid #E6D3C6; border-radius: 0; background: transparent;
+}
+.st-key-suggestions button > div, .st-key-suggestions button > div > span { width: 100%; }
+.st-key-suggestions button [data-testid="stMarkdownContainer"] { margin-right: auto; }
+.st-key-suggestions button p { font-size: 18px; }
+.st-key-suggestions button:hover { background: #FFF1D2; }
+
+/* ---------- Places ---------- */
+.st-key-place_list { display: grid !important; align-items: stretch !important; grid-template-columns: 1fr 1fr; gap: 12px !important; }
+.st-key-place_list > div { width: auto !important; min-width: 0; display: flex; }
+[class*="st-key-card_"] { position: relative; flex: 1; height: auto !important; gap: 4px !important; padding: 16px 18px 12px !important; }
+[class*="st-key-card_"]:hover { background: #FFF1D2; border-color: #F7A823; }
+[class*="st-key-card_"] { overflow: hidden; }
+/* The photo fills the card from edge to edge */
+[class*="st-key-card_"] [data-testid="stElementContainer"]:has(.stImage) {
+    width: calc(100% + 36px) !important; max-width: none; margin: -16px -18px 8px;
+}
+[class*="st-key-card_"] .stImage, [class*="st-key-card_"] .stImage * { width: 100% !important; max-width: none; }
+[class*="st-key-card_"] .stImage img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0; }
+[class*="st-key-card_"] .stCaptionContainer { position: relative; z-index: 1; }
+[class*="st-key-card_"] .stCaptionContainer p { font-size: 13px; }
+[class*="st-key-card_"] h3 { font-size: 21px; line-height: 1.2; padding: 0 0 4px; }
+[class*="st-key-card_"] p { line-height: 1.45; }
+[class*="st-key-card_"] [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+[class*="st-key-card_"] button { padding: 0; min-height: 32px; border: 0; background: transparent; color: #A8321F; }
+[class*="st-key-card_"] button p { font-weight: 600; }
+/* The button covers its whole card, so a tap anywhere on the card works */
+[class*="st-key-card_"] div:has(> button), [class*="st-key-card_"] .stButton,
+[class*="st-key-card_"] [data-testid="stElementContainer"] { position: static; }
+[class*="st-key-card_"] button { position: static; }
+[class*="st-key-card_"] button::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+[class*="st-key-card_"] button:focus-visible { box-shadow: none; }
+[class*="st-key-card_"] button:focus-visible::after { outline: 3px solid #A8321F; }
+
+/* ---------- Translation, large enough to show someone ---------- */
+.say { background: #A8321F; color: #FFFFFF; border-radius: 10px; padding: 20px 22px; font-size: 32px; line-height: 1.4; font-weight: 600; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+    .stMainBlockContainer { padding: 0 16px 40px; }
+    .hero-inner { padding: 0 16px; }
+    .hero h1 { font-size: 40px; }
+    .hero p { font-size: 17px; max-width: 20em; }
+    .hero-full { height: 480px; 
+        background: linear-gradient(to bottom, #2B1512 44%, transparent 58%),
+                    url("app/static/photos/header.jpg") 50% 100% / max(100%, 400px) auto no-repeat #2B1512;
+    }
+    .hero-full .hero-inner > * { margin-left: 0; }
+    .hero-full .hero-inner { padding-top: 56px; }
+    .hero-small { height: 112px; }
+    .hero-small h1 { font-size: 26px; }
+    .hero-small .hero-inner { padding-top: 58px; }
+    .st-key-nav { gap: 6px !important; }
+    .st-key-nav button { min-height: 64px; }
+    .st-key-nav button > div, .st-key-nav button > div > span { flex-direction: column; gap: 2px; }
+    .st-key-nav button p { font-size: 15px; }
+    .st-key-place_list { grid-template-columns: 1fr; }
+    .say { font-size: 28px; }
+}

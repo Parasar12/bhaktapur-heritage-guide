@@ -22,13 +22,13 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
 - 👆 **One-tap exploring:** tap a place or a suggested question instead of typing
-- 🗺️ **Interactive map** of the heritage sites: tap a dot to see its name
-- 🎨 **Heritage theme** inspired by Bhaktapur's brick temples and carved wood
+- 🗺️ **Places page:** every place by area, with a map and a one-line description. Tap a place to ask the guide about it
+- 🎨 **Made for phones**, with a look taken from Bhaktapur's brick temples. Change it in `style.css`, `.streamlit/config.toml` and `static/photos/`
 - 🔁 **Model fallback:** if one AI model is busy, the app automatically tries the next one
 
 ## Places covered
 
-32 places across Bhaktapur District, grouped by area in the sidebar:
+32 places across Bhaktapur District, grouped by area on the Places page:
 
 - **Durbar Square and Taumadhi:** 55 Window Palace, Bhairavnath Temple, Bhaktapur Durbar Square, National Art Museum, Nyatapola Temple, Tadhunchen Bahal, Til Madhav Narayan Temple, Vatsala Durga Temple
 - **Dattatreya and the east:** Bhimsen Temple, Brass and Bronze Museum, Dattatreya Square, Nava Durga Temple and the Navadurga Dance, Wakupati Narayan Temple, Woodcarving Museum
@@ -37,7 +37,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - **Changunarayan and Nagarkot:** Changu Museum, Changu Narayan Temple, Living Traditions Museum, Nagarkot
 - **Suryabinayak and the south:** Anantalingeshwor Mahadev Temple, Ashapuri Mahadev Temple, Doleshwor Mahadev Temple, Kailashnath Mahadev Statue, Ranikot, Suryavinayak Temple
 
-To add a place, add one text file to `data/` and run `python build_index.py`. The top lines give its name, area and map position (see `places.py`), and the sidebar, map and AI guide pick it up.
+To add a place, add one text file to `data/` and run `python build_index.py`. The top lines give its name, area and map position (see `places.py`), and the Places page, map and AI guide pick it up.
 
 ## How it works
 
@@ -88,6 +88,10 @@ python evaluate.py answers
 ## Data sources
 
 Information was collected from the UNESCO World Heritage Centre, Wikipedia and published travel guides. Every data file lists its sources and the date it was last checked. Entry fees and opening times can change, so visitors should confirm them on site.
+
+## Photos
+
+The photos in `static/photos/` come from Wikimedia Commons, cropped and resized. Each one belongs to its photographer and keeps its own Creative Commons licence, listed in `static/photos/credits.json` and shown in the app. To use your own photo for a place, save it as `static/photos/<name of its file in data>.jpg` and add its entry to `credits.json`.
 
 ## Future plans
 
