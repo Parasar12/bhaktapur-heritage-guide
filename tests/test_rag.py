@@ -71,6 +71,13 @@ def test_only_real_passage_numbers_count_as_sources():
     assert rag.remove_citations("Built in 1702 [2]. Tall [1, 3].") == "Built in 1702. Tall."
 
 
+def test_each_place_is_listed_once_under_an_answer():
+    first = PASSAGES[0]
+    other = next(p for p in PASSAGES if p["place"] != first["place"])
+    groups = rag.group_by_place({1: first, 2: other, 4: first})
+    assert groups == {first["place"]: ([1, 4], first["sources"]), other["place"]: ([2], other["sources"])}
+
+
 def test_prompt_lists_every_place():
     prompt = rag.build_prompt("Plan my visit", "", PASSAGES[:2], PASSAGES)
     assert all(p["place"] in prompt for p in PASSAGES)

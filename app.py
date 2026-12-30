@@ -204,9 +204,9 @@ def show_sources(answer, found):
     cited = rag.cited_passages(answer, found)
     if cited:
         lines = []
-        for number, passage in cited.items():
-            links = ", ".join(f"[{name}]({url})" for name, url in passage["sources"])
-            lines.append(f"**[{number}]** {passage['place']}: {links}")
+        for place, (numbers, sources) in rag.group_by_place(cited).items():
+            links = ", ".join(f"[{name}]({url})" for name, url in sources)
+            lines.append(f"**[{', '.join(map(str, numbers))}]** {place}: {links}")
         st.caption("**Sources**  \n" + "  \n".join(lines))
     with st.expander("How I found this", icon=":material/search:"):
         st.caption(f"The search picked these {len(found)} passages, best match first. "

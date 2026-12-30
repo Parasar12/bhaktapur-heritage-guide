@@ -245,3 +245,12 @@ def cited_passages(answer, found):
     for group in re.findall(CITATION, answer):
         numbers.update(int(number) for number in group.split(","))
     return {number: found[number - 1] for number in sorted(numbers) if 1 <= number <= len(found)}
+
+
+def group_by_place(cited):
+    """Return {place: (passage numbers, sources)}, because all passages of a place share its sources."""
+    groups = {}
+    for number, passage in cited.items():
+        numbers, _ = groups.setdefault(passage["place"], ([], passage["sources"]))
+        numbers.append(number)
+    return groups
