@@ -1,5 +1,5 @@
 /* The look of the app. Colours and fonts are set in .streamlit/config.toml,
-   and the picture at the top is assets/bhaktapur.svg.
+   and the photo at the top is static/photos/header.jpg.
    A class like .st-key-nav belongs to the st.container(key="nav") in app.py. */
 
 /* ---------- Page ---------- */
@@ -12,8 +12,10 @@
 .hero {
     width: 100vw;
     margin-left: calc(50% - 50vw);
-    background: #F7A823 var(--picture) 72% 100% / cover no-repeat;
-    color: #2B1512;
+    /* The dark layer over the photo keeps the title easy to read */
+    background: linear-gradient(to right, rgb(30 12 8 / .78), rgb(30 12 8 / .1) 75%),
+                url("app/static/photos/header.jpg") 50% 50% / cover no-repeat #2B1512;
+    color: #FFFFFF;
 }
 .hero-inner { max-width: 860px; margin: 0 auto; padding: 0 20px; }
 .hero h1 { font-family: "Yatra One", Mukta, sans-serif; font-weight: 400; font-size: 52px; line-height: 1.05; padding: 0; margin: 0; max-width: 9em; color: inherit; }
@@ -23,11 +25,7 @@
 .hero-small { height: 128px; }
 .hero-small .hero-inner { padding-top: 40px; }
 .hero-small h1 { font-size: 30px; max-width: none; }
-/* The left side is plain, so the title is easy to read */
-.hero-small {
-    background: linear-gradient(to right, #F7A823 50%, transparent 64%), var(--picture) 72% 100% / auto 190px repeat-x, #F7A823;
-    border-bottom: 6px solid #6B2A1C;
-}
+.hero-small { border-bottom: 6px solid #F7A823; }
 
 /* ---------- Menu ---------- */
 .st-key-nav { flex-wrap: nowrap !important; gap: 8px !important; }
@@ -53,6 +51,11 @@
 .st-key-place_list > div { width: auto !important; min-width: 0; display: flex; }
 [class*="st-key-card_"] { position: relative; flex: 1; height: auto !important; gap: 4px !important; padding: 16px 18px 12px !important; }
 [class*="st-key-card_"]:hover { background: #FFF1D2; border-color: #F7A823; }
+[class*="st-key-card_"] { overflow: hidden; }
+[class*="st-key-card_"] .stImage { margin: -16px -18px 10px; }
+[class*="st-key-card_"] .stImage img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0; }
+[class*="st-key-card_"] .stCaptionContainer { position: relative; z-index: 1; }
+[class*="st-key-card_"] .stCaptionContainer p { font-size: 13px; }
 [class*="st-key-card_"] h3 { font-size: 21px; line-height: 1.2; padding: 0 0 4px; }
 [class*="st-key-card_"] p { line-height: 1.45; }
 [class*="st-key-card_"] [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
@@ -75,9 +78,9 @@
     .hero-inner { padding: 0 16px; }
     .hero h1 { font-size: 40px; }
     .hero p { font-size: 17px; max-width: 20em; }
-    .hero-full { height: 440px; background-size: auto 285px; }
+    .hero-full { height: 440px; background-image: linear-gradient(to top, transparent 35%, rgb(30 12 8 / .82)), url("app/static/photos/header.jpg"); }
     .hero-full .hero-inner { padding-top: 56px; }
-    .hero-small { height: 112px; background: #F7A823; }
+    .hero-small { height: 112px; }
     .hero-small h1 { font-size: 26px; }
     .hero-small .hero-inner { padding-top: 58px; }
     .st-key-nav { gap: 6px !important; }

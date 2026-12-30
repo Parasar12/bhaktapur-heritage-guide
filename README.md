@@ -23,7 +23,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
 - 👆 **One-tap exploring:** tap a place or a suggested question instead of typing
 - 🗺️ **Places page:** every place by area, with a map and a one-line description. Tap a place to ask the guide about it
-- 🎨 **Made for phones**, with a look taken from Bhaktapur's brick temples. Change it in `style.css`, `.streamlit/config.toml` and `assets/bhaktapur.svg`
+- 🎨 **Made for phones**, with a look taken from Bhaktapur's brick temples. Change it in `style.css`, `.streamlit/config.toml` and `static/photos/`
 - 🔁 **Model fallback:** if one AI model is busy, the app automatically tries the next one
 
 ## Places covered
@@ -88,6 +88,10 @@ python evaluate.py answers
 ## Data sources
 
 Information was collected from the UNESCO World Heritage Centre, Wikipedia and published travel guides. Every data file lists its sources and the date it was last checked. Entry fees and opening times can change, so visitors should confirm them on site.
+
+## Photos
+
+The photos in `static/photos/` come from Wikimedia Commons, resized. Each one belongs to its photographer and keeps its own Creative Commons licence, listed in `static/photos/credits.json` and shown in the app. To use your own photo for a place, save it as `static/photos/<name of its file in data>.jpg` and add its entry to `credits.json`.
 
 ## Future plans
 

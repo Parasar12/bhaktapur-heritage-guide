@@ -13,3 +13,7 @@ showWidgetBorder = true
 font = "Mukta:https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap, sans-serif"
 headingFont = "'Yatra One':https://fonts.googleapis.com/css2?family=Yatra+One&display=swap, Mukta, sans-serif"
 headingFontWeights = [400, 400, 400, 400, 400, 400]
+
+[server]
+# Lets style.css show the photos in static/
+enableStaticServing = true

@@ -1,10 +1,9 @@
 import os
 import json
-import base64
 import html
 import hashlib
 import pandas as pd
-from places import AREAS, load_places
+from places import AREAS, PHOTO_FOLDER, load_photos, load_places
 import rag
 import pydeck as pdk
 import streamlit as st
@@ -120,12 +119,15 @@ def set_mode(new_mode):
 # ---------- The look of the page (see style.css) ----------
 @st.cache_data
 def load_look(css_version):
-    """The styles, with the picture for the top of the page built in."""
     with open("style.css", encoding="utf-8") as f:
-        css = f.read()
-    with open("assets/bhaktapur.svg", "rb") as f:
-        picture = base64.b64encode(f.read()).decode()
-    return f'<style>:root {{ --picture: url("data:image/svg+xml;base64,{picture}"); }}\n{css}</style>'
+        return f"<style>{f.read()}</style>"
+
+
+def photo_credit(photo):
+    """Who took a photo and its licence. The licences ask us to show this."""
+    shows = f" of {photo['shows']}" if "shows" in photo else ""
+    return (f"Photo{shows}: [{photo['author']}]({photo['source']}), "
+            f"[{photo['license']}]({photo['license_url']})")
 
 
 @st.cache_data
@@ -258,7 +260,8 @@ if mode == "🛕 Heritage guide":
                           on_click=ask, args=(suggestion,))
         st.caption("Answers come only from checked sources such as UNESCO, Wikipedia and travel guides. "
                    "Fees and opening times can change, so please confirm on site.  \n"
-                   "Built by Parasar Neupane · Changu Narayan, Bhaktapur")
+                   "Built by Parasar Neupane · Changu Narayan, Bhaktapur  \n"
+                   "Top of the page: " + photo_credit(load_photos()["header"]))
 
     else:
         show_chat_box()
@@ -311,13 +314,18 @@ if mode == "📍 Places":
     st.caption("Tap a dot to see its name. Locations are approximate."
                + (" Not on the map yet: " + ", ".join(not_on_map) + "." if not_on_map else ""))
 
+    shown.sort(key=lambda place: place["photo"] is None)  # places with a photo come first
     with st.container(key="place_list"):
         for i, place in enumerate(shown):
             with st.container(border=True, key=f"card_{i}"):
+                if place["photo"]:
+                    st.image(f"{PHOTO_FOLDER}/{place['photo']['file']}", width="stretch")
                 st.markdown(f"### {place['name']}")
                 st.markdown(place["about"])
                 st.button("Ask the guide", key="place_" + place["name"], icon=":material/arrow_forward:",
                           icon_position="right", on_click=ask, args=(f"Tell me about {place['name']}.",))
+                if place["photo"]:
+                    st.caption(photo_credit(place["photo"]))
 
 
 # =====================================================================

@@ -6,6 +6,8 @@ Every place is one text file that starts like this:
     Map: <latitude>, <longitude>      (leave this line out if you don't have a source for it)
 """
 import glob
+import json
+import os
 
 # The groups on the Places page, in the order they are shown
 AREAS = [
@@ -18,9 +20,20 @@ AREAS = [
 ]
 
 
+PHOTO_FOLDER = "static/photos"
+
+
+def load_photos():
+    """Photo credits by file name, e.g. "nyatapola_temple" for static/photos/nyatapola_temple.jpg."""
+    with open(PHOTO_FOLDER + "/credits.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
 def load_places(folder="data"):
-    """Return a list of places: name, area, position (None if it isn't known) and a sentence about it."""
+    """Return a list of places: name, area, position (None if it isn't known) a sentence about it,
+    and its photo with credits (None if there isn't one)."""
     places = []
+    photos = load_photos()
     for path in sorted(glob.glob(folder + "/*.txt")):
         with open(path, encoding="utf-8") as f:
             text = f.read()
@@ -36,5 +49,6 @@ def load_places(folder="data"):
         about = first_section.split("\n")[1].removeprefix("- ").removeprefix("Name: ").split(". ")[0].rstrip(".") + "."
         # Use only the main name, e.g. "Pottery Square" instead of "Pottery Square (Talako / Talakwa)"
         places.append({"name": top["Place"].split(" (")[0], "area": top["Area"],
-                       "position": position, "about": about})
+                       "position": position, "about": about,
+                       "photo": photos.get(os.path.basename(path)[:-len(".txt")])})
     return places
