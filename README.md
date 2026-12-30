@@ -91,7 +91,7 @@ Information was collected from the UNESCO World Heritage Centre, Wikipedia and p
 
 ## Photos
 
-The photos in `static/photos/` come from Wikimedia Commons, resized. Each one belongs to its photographer and keeps its own Creative Commons licence, listed in `static/photos/credits.json` and shown in the app. To use your own photo for a place, save it as `static/photos/<name of its file in data>.jpg` and add its entry to `credits.json`.
+The photos in `static/photos/` come from Wikimedia Commons, cropped and resized. Each one belongs to its photographer and keeps its own Creative Commons licence, listed in `static/photos/credits.json` and shown in the app. To use your own photo for a place, save it as `static/photos/<name of its file in data>.jpg` and add its entry to `credits.json`.
 
 ## Future plans
 

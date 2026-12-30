@@ -13,18 +13,24 @@
     width: 100vw;
     margin-left: calc(50% - 50vw);
     /* The dark layer over the photo keeps the title easy to read */
-    background: linear-gradient(to right, rgb(30 12 8 / .78), rgb(30 12 8 / .1) 75%),
-                url("app/static/photos/header.jpg") 50% 50% / cover no-repeat #2B1512;
+    background: radial-gradient(ellipse 34% 95% at 61% 48%, rgb(20 12 14 / .74) 30%, transparent),
+                url("app/static/photos/header.jpg") 50% 4% / cover no-repeat #2B1512;
     color: #FFFFFF;
 }
 .hero-inner { max-width: 860px; margin: 0 auto; padding: 0 20px; }
 .hero h1 { font-family: "Yatra One", Mukta, sans-serif; font-weight: 400; font-size: 52px; line-height: 1.05; padding: 0; margin: 0; max-width: 9em; color: inherit; }
 .hero p { font-size: 19px; line-height: 1.4; margin: 12px 0 0; max-width: 23em; }
 .hero-full { height: 420px; }
-.hero-full .hero-inner { padding-top: 66px; }
+/* The title sits between the two temples */
+.hero-full .hero-inner { padding-top: 120px; }
+.hero-full .hero-inner > * { margin-left: 50%; }
 .hero-small { height: 128px; }
 .hero-small .hero-inner { padding-top: 40px; }
 .hero-small h1 { font-size: 30px; max-width: none; }
+.hero-small {
+    background-image: linear-gradient(to right, rgb(30 12 8 / .85) 45%, rgb(30 12 8 / .15) 75%), url("app/static/photos/header.jpg");
+    background-position: 50% 16%;
+}
 .hero-small { border-bottom: 6px solid #F7A823; }
 
 /* ---------- Menu ---------- */
@@ -52,7 +58,11 @@
 [class*="st-key-card_"] { position: relative; flex: 1; height: auto !important; gap: 4px !important; padding: 16px 18px 12px !important; }
 [class*="st-key-card_"]:hover { background: #FFF1D2; border-color: #F7A823; }
 [class*="st-key-card_"] { overflow: hidden; }
-[class*="st-key-card_"] .stImage { margin: -16px -18px 10px; }
+/* The photo fills the card from edge to edge */
+[class*="st-key-card_"] [data-testid="stElementContainer"]:has(.stImage) {
+    width: calc(100% + 36px) !important; max-width: none; margin: -16px -18px 8px;
+}
+[class*="st-key-card_"] .stImage, [class*="st-key-card_"] .stImage * { width: 100% !important; max-width: none; }
 [class*="st-key-card_"] .stImage img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0; }
 [class*="st-key-card_"] .stCaptionContainer { position: relative; z-index: 1; }
 [class*="st-key-card_"] .stCaptionContainer p { font-size: 13px; }
@@ -78,7 +88,11 @@
     .hero-inner { padding: 0 16px; }
     .hero h1 { font-size: 40px; }
     .hero p { font-size: 17px; max-width: 20em; }
-    .hero-full { height: 440px; background-image: linear-gradient(to top, transparent 35%, rgb(30 12 8 / .82)), url("app/static/photos/header.jpg"); }
+    .hero-full { height: 480px; 
+        background: linear-gradient(to bottom, #2B1512 44%, transparent 58%),
+                    url("app/static/photos/header.jpg") 50% 100% / max(100%, 400px) auto no-repeat #2B1512;
+    }
+    .hero-full .hero-inner > * { margin-left: 0; }
     .hero-full .hero-inner { padding-top: 56px; }
     .hero-small { height: 112px; }
     .hero-small h1 { font-size: 26px; }
