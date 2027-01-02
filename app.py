@@ -368,7 +368,7 @@ if mode == "🛕 Heritage guide":
     if question:
         tapped = st.session_state.pop("pending_tapped", False)
         # While the answer is on its way, Streamlit keeps what was on the page before, faded. Hide that.
-        st.html("<style>[data-stale='true'] { display: none; }</style>")
+        st.html("<style>[data-stale='true'], .st-key-place_list, .st-key-windows { display: none !important; }</style>")
         with st.chat_message("user", avatar=AVATARS["user"]), text_box(question, "new_question"):
             st.markdown(keep_tildes(question))
 
