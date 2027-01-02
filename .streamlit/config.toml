@@ -1,7 +1,19 @@
 [theme]
-# Colours inspired by Bhaktapur's brick temples and carved wood
-primaryColor = "#A63A2B"
-backgroundColor = "#FFFAF3"
-secondaryBackgroundColor = "#F3E6D3"
-textColor = "#2E1F16"
-font = "sans serif"
+# White with one strong colour: the red of a tika
+primaryColor = "#B3261E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F4F6"
+textColor = "#1F2023"
+borderColor = "#DCDFE4"
+linkColor = "#B3261E"
+baseRadius = "12px"
+showWidgetBorder = true
+
+# Poppins has both English and Nepali (Devanagari) letters
+font = "Poppins:https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap, sans-serif"
+headingFont = "Poppins, sans-serif"
+headingFontWeights = [600, 600, 500, 500, 500, 500]
+
+[server]
+# Lets style.css show the photos in static/
+enableStaticServing = true

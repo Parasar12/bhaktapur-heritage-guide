@@ -266,11 +266,12 @@
     {
       "id": "barking_bell",
       "places": [
-        "Bhaktapur Durbar Square"
+        "Bhaktapur Durbar Square",
+        "Vatsala Durga Temple"
       ],
       "name": "The barking dog bell",
-      "looks_like": "A bell on the base of the Nritya Vatsala temple, smaller than the Taleju Bell.",
-      "meaning": "Offered by King Bhupatindra Malla in 1699. Local people call it the barking dog bell.",
+      "looks_like": "A bell beside a Vatsala temple, smaller than the Taleju Bell.",
+      "meaning": "Offered by King Bhupatindra Malla. Local people call it the barking dog bell.",
       "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
     },
     {
@@ -386,7 +387,8 @@
     {
       "id": "peacock_window",
       "places": [
-        "Dattatreya Square"
+        "Dattatreya Square",
+        "Woodcarving Museum"
       ],
       "name": "The Peacock Window",
       "looks_like": "A carved wooden window with a peacock spreading its tail in the centre.",

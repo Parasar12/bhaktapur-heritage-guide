@@ -1,4 +1,6 @@
 Place: Bhaktapur Durbar Square
+Area: Durbar Square and Taumadhi
+Map: 27.6720, 85.4281
 Location: Centre of Bhaktapur city, Bhaktapur District.
 UNESCO status: One of the seven Monument Zones of the Kathmandu Valley World Heritage Site (listed 1979).
 Managed by: Department of Archaeology and Bhaktapur Municipality.

@@ -1,4 +1,6 @@
 Place: 55 Window Palace (Nhekanjhya Lyaku)
+Area: Durbar Square and Taumadhi
+Map: 27.6723, 85.4286
 Location: Inside Bhaktapur Durbar Square.
 Part of: Kathmandu Valley World Heritage Site.
 

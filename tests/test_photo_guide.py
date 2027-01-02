@@ -56,6 +56,6 @@ def test_invented_or_wrong_place_detail_loses_its_meaning():
 
 
 def test_question_about_unknown_place_gets_no_place_information():
-    prompt = build_question_prompt("How old is it?", "unknown", "SECRET HISTORY", DETAILS, "English")
+    prompt = build_question_prompt("How old is it?", "unknown", "SECRET HISTORY", DETAILS, "Reply in English.")
     assert "SECRET HISTORY" not in prompt
     assert "102,304" not in prompt
