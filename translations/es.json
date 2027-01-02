@@ -13,6 +13,7 @@
     "change_language": "Cambiar idioma",
     "tell_me": "Hábleme de este lugar: {place}",
     "tell_more": "Cuénteme más sobre este lugar: {place}",
+    "finding": "Buscando la respuesta…",
     "ai_error": "Lo sentimos, ahora no se puede contactar con la IA. Inténtelo de nuevo en un minuto.",
     "problem_empty": "Lo sentimos, la IA no dio ninguna respuesta. Inténtelo de nuevo o pregunte de otra forma.",
     "problem_cut": "Esta respuesta se cortó antes del final.",

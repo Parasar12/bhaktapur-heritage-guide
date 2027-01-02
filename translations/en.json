@@ -13,6 +13,7 @@
     "change_language": "Change language",
     "tell_me": "Tell me about this place: {place}",
     "tell_more": "Tell me more about this place: {place}",
+    "finding": "Finding the answer…",
     "ai_error": "Sorry, I couldn't reach the AI right now. Please try again in a minute.",
     "problem_empty": "Sorry, the AI gave no answer to this. Please try again, or ask in another way.",
     "problem_cut": "This answer was cut off before the end.",

@@ -7,6 +7,14 @@
 .stBottomBlockContainer, [data-testid="stBottomBlockContainer"] { max-width: 800px; padding: 8px 20px 20px; }
 /* Streamlit's own top bar is see-through, so taps must reach the name under it */
 .stAppHeader { background: transparent; }
+
+/* Streamlit's website puts its own buttons in the top and bottom right corners. On narrow screens
+   they would cover the answers and the Send button, so leave room for them. */
+@media (max-width: 1100px) {
+    .stApp .stAppHeader { background: #FFFFFF; }
+    .stApp .stMainBlockContainer { padding-top: 48px; padding-bottom: 64px; }
+    .stApp .stBottomBlockContainer, .stApp [data-testid="stBottomBlockContainer"] { padding-bottom: 56px; }
+}
 .stAppHeader, .stAppHeader * { pointer-events: none; }
 .stAppHeader :is(a, button), .stAppHeader :is(a, button) * { pointer-events: auto; }
 
