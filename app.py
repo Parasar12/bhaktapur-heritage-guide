@@ -2,6 +2,7 @@ import os
 import json
 import html
 import hashlib
+from itertools import chain
 import pandas as pd
 from answers import PROBLEMS, keep_tildes, stream_answer
 from languages import (APP_LANGUAGES, LANGUAGES, MORE_LANGUAGES, app_language_for, is_rtl, label,
@@ -366,9 +367,8 @@ if mode == "🛕 Heritage guide":
 
     if question:
         tapped = st.session_state.pop("pending_tapped", False)
-        prompt, found = prepare_question(question, tapped)
-
-        st.session_state.messages.append({"role": "user", "content": question, "tapped": tapped})
+        # While the answer is on its way, Streamlit keeps what was on the page before, faded. Hide that.
+        st.html("<style>[data-stale='true'] { display: none; }</style>")
         with st.chat_message("user", avatar=AVATARS["user"]), text_box(question, "new_question"):
             st.markdown(keep_tildes(question))
 
@@ -376,14 +376,19 @@ if mode == "🛕 Heritage guide":
         sample = LANGUAGES[language][0] if tapped else question
         with st.chat_message("assistant", avatar=AVATARS["assistant"]), text_box(sample, "new_answer"):
             pieces, result = [], {}
+            with st.spinner(t("finding")):  # until the first words arrive
+                prompt, found = prepare_question(question, tapped)
+                answer = stream_answer(client, MODELS, prompt, result)
+                first_piece = next(answer, "")
 
             def show_pieces():
-                for piece in stream_answer(client, MODELS, prompt, result):
+                for piece in chain([first_piece], answer):
                     pieces.append(piece)
                     yield keep_tildes(piece)
 
             st.write_stream(show_pieces())
 
+        st.session_state.messages.append({"role": "user", "content": question, "tapped": tapped})
         st.session_state.messages.append({"role": "assistant", "content": "".join(pieces).strip(),
                                           "found": found, "problem": result["problem"]})
         st.rerun()

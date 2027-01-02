@@ -13,6 +13,7 @@
     "change_language": "Cambia lingua",
     "tell_me": "Parlami di questo luogo: {place}",
     "tell_more": "Dimmi di più su questo luogo: {place}",
+    "finding": "Sto cercando la risposta…",
     "ai_error": "Spiacenti, al momento l'IA non è raggiungibile. Riprova tra un minuto.",
     "problem_empty": "Spiacenti, l'IA non ha dato alcuna risposta. Riprova o fai la domanda in un altro modo.",
     "problem_cut": "Questa risposta è stata interrotta prima della fine.",
