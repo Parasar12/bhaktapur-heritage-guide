@@ -1,3 +1,4 @@
 streamlit>=1.69
 google-genai>=3.12
 numpy
+piper-tts>=1.9
