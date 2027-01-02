@@ -110,7 +110,7 @@ async function speakWithPhone(text, code) {
 
 export default function ({ parentElement, data, setTriggerValue }) {
     const button = parentElement.querySelector("button");
-    button.hidden = !data.text;
+    button.disabled = !data.text;
     button.querySelector(".label").textContent = data.label;
     findVoice("");  // some browsers only start loading their voices when asked
 
@@ -130,6 +130,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
         speaker.started.add(turn);
         if (data.sound) speaker.started.add(`${data.id} done`);
         button.classList.remove("tap-me");
+        button.scrollIntoView({ block: "nearest", behavior: "smooth" });
         say(false);
     }
 

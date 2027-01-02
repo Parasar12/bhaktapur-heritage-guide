@@ -491,7 +491,7 @@ def translate_typed(side, text, target_language):
 
 
 def show_speaker(side, code, text="", sound=None, id=""):
-    """The part that says a translation aloud, with a button to hear it again. Invisible without a text.
+    """The part that says a translation aloud, with a button to hear it again. Grey without a text.
 
     It is always on the page, because it must notice the visitor's taps to be allowed to make a sound.
     Returns True if the phone has no voice for this language, so the AI has to read the text.
@@ -514,8 +514,6 @@ def show_translation(side, title, code, show_pronunciation):
         return
     st.write(f"**{title}**")
     st.html(f'<div class="say" dir="auto">{html.escape(result["translation"])}</div>')
-    if show_pronunciation and result["pronunciation"]:
-        st.markdown(f":material/record_voice_over: {t('say_like')} **{keep_tildes(result['pronunciation'])}**")
 
     if code == "ne" and "sound" not in result:
         with st.spinner(t("making_voice")):
@@ -527,6 +525,8 @@ def show_translation(side, title, code, show_pronunciation):
         if result["sound"]:
             st.rerun()  # give the sound to the speaker
         st.warning(t("no_voice"))
+    if show_pronunciation and result["pronunciation"]:
+        st.markdown(f":material/record_voice_over: {t('say_like')} **{keep_tildes(result['pronunciation'])}**")
 
 
 if mode == "🗣️ Talk to locals":
@@ -544,14 +544,19 @@ if mode == "🗣️ Talk to locals":
     # ----- Tourist -> Local -----
     st.markdown(f"#### {t('you_say')}")
     recording = st.audio_input(t("speak_in", language=own_name), key="to_local_voice")
-    translate_speech("to_local", recording, tourist_language, "Nepali")
+    # The translation comes right under the microphone, where the visitor is looking, but is filled in last
+    result_area = st.container()
+    with result_area:
+        translate_speech("to_local", recording, tourist_language, "Nepali")
     tourist_text = st.text_area(t("type_in", language=own_name), key="to_local_text", placeholder=t("type_example"))
     if st.button(t("to_nepali"), type="primary", width="stretch"):
         if tourist_text.strip():
-            translate_typed("to_local", tourist_text, "Nepali")
+            with result_area:
+                translate_typed("to_local", tourist_text, "Nepali")
         else:
             st.warning(t("type_first"))
-    show_translation("to_local", t("show_local"), "ne", show_pronunciation=True)
+    with result_area:
+        show_translation("to_local", t("show_local"), "ne", show_pronunciation=True)
 
     st.divider()
 
@@ -564,14 +569,18 @@ if mode == "🗣️ Talk to locals":
         speak_label += f" · {t('speak_in', language='नेपाली')}"
         nepali_label += f" · {t('type_in', language='नेपाली')}"
     recording = st.audio_input(speak_label, key="to_tourist_voice")
-    translate_speech("to_tourist", recording, "Nepali", tourist_language)
+    result_area = st.container()
+    with result_area:
+        translate_speech("to_tourist", recording, "Nepali", tourist_language)
     local_text = st.text_area(nepali_label, key="to_tourist_text", placeholder="जस्तै: यो पाँच सय रुपैयाँ हो।")
     if st.button(t("to_yours", language=own_name), type="primary", width="stretch"):
         if local_text.strip():
-            translate_typed("to_tourist", local_text, tourist_language)
+            with result_area:
+                translate_typed("to_tourist", local_text, tourist_language)
         else:
             st.warning("कृपया पहिले केही लेख्नुहोस्।" + ("" if language == "ne" else f" ({t('type_first')})"))
-    show_translation("to_tourist", t("they_said"), talk_language, show_pronunciation=False)
+    with result_area:
+        show_translation("to_tourist", t("they_said"), talk_language, show_pronunciation=False)
 
     st.caption(t("talk_note") + " " + t("voice_note"))
 

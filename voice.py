@@ -172,14 +172,15 @@ def read_aloud(client, text, models=VOICE_MODELS):
 
 
 # ---------- The speaker (speaker.js) ----------
-SPEAKER_HTML = '<button type="button" hidden><span aria-hidden="true">🔊</span> <span class="label"></span></button>'
+SPEAKER_HTML = '<button type="button" disabled><span aria-hidden="true">🔊</span> <span class="label"></span></button>'
 
 SPEAKER_CSS = """
 button { font: inherit; font-weight: 500; min-height: 44px; width: 100%; padding: 6px 20px; cursor: pointer;
     color: var(--st-text-color); background: var(--st-background-color);
     border: 1px solid var(--st-border-color); border-radius: var(--st-button-radius); }
-button[hidden] { display: none; }
-button:hover, button:focus-visible { border-color: var(--st-primary-color); color: var(--st-primary-color); }
+button:disabled { opacity: .45; cursor: default; }
+button { scroll-margin-bottom: 70px; }  /* Streamlit's own badges cover the bottom of a phone */
+button:enabled:hover, button:focus-visible { border-color: var(--st-primary-color); color: var(--st-primary-color); }
 /* The phone didn't allow the sound without a tap */
 button.tap-me { background: var(--st-primary-color); border-color: var(--st-primary-color); color: #FFFFFF; }
 """
