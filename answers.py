@@ -1,10 +1,10 @@
 """Gets answers from the AI, and notices when an answer is missing or incomplete."""
 
-# What the visitor reads when an answer went wrong
+# When an answer went wrong: the name of the message to show, from translations/
 PROBLEMS = {
-    "unreachable": "Sorry, I couldn't reach the AI right now. Please try again in a minute.",
-    "empty": "Sorry, the AI gave no answer to this. Please try again, or ask in another way.",
-    "cut": "This answer was cut off before the end.",
+    "unreachable": "ai_error",
+    "empty": "problem_empty",
+    "cut": "problem_cut",
 }
 
 

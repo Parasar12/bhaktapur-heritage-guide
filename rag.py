@@ -191,7 +191,10 @@ def list_of_places(passages):
     return "\n".join(lines.values())
 
 
-def build_prompt(question, history, found, passages):
+SAME_LANGUAGE = "Reply in the same language the visitor uses."
+
+
+def build_prompt(question, history, found, passages, reply_rule=SAME_LANGUAGE):
     numbered = "\n\n".join(f"[{number}] {passage['place']}\n{passage['text']}"
                            for number, passage in enumerate(found, start=1))
     return f"""You are a friendly tour guide for Bhaktapur, Nepal.
@@ -199,7 +202,7 @@ Answer the visitor's question using ONLY the passages and the list of places bel
 If the answer is not there, say you don't know. Do not use anything else you know.
 Passages can be about a different place than the one the visitor means. Ignore those.
 After each fact from a passage, put that passage's number in square brackets, like [2] or [1][3].
-Reply in the same language the visitor uses, but always write the passage numbers as [1], [2], [3].
+{reply_rule} Always write the passage numbers as [1], [2], [3].
 Keep answers clear and well organised. Use short paragraphs or bullet points.
 
 PASSAGES:
@@ -214,12 +217,12 @@ CONVERSATION SO FAR:
 VISITOR'S NEW QUESTION: {question}"""
 
 
-def build_full_prompt(question, history, knowledge):
+def build_full_prompt(question, history, knowledge, reply_rule=SAME_LANGUAGE):
     """The way without RAG: send every place file. Used when the search is not available."""
     return f"""You are a friendly tour guide for Bhaktapur, Nepal.
 Answer the visitor's question using ONLY the information below.
 If the answer is not in the information, say you don't know.
-Reply in the same language the visitor uses.
+{reply_rule}
 Keep answers clear and well organised. Use short paragraphs or bullet points.
 
 INFORMATION:

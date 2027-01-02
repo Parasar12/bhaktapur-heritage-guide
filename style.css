@@ -21,6 +21,31 @@
 .stChatInput > div:hover, .stChatInput > div:focus-within { box-shadow: 0 2px 12px rgb(32 33 36 / .2); }
 .stChatInput textarea { font-size: 17px; }
 
+/* ---------- Choice of language, the first thing a visitor sees ---------- */
+.brand-small { padding-top: clamp(40px, 9vh, 90px); }
+.brand-small p { font-size: 18px; margin-bottom: 20px; }
+.st-key-languages { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 10px !important; }
+.st-key-languages > div { width: auto !important; min-width: 0; }
+.st-key-languages button { min-height: 54px; }
+.st-key-languages button p { font-size: 18px; font-weight: 500; }
+.st-key-more { padding-top: 8px; }
+/* The button that opens the choice again, at the top of every page */
+.st-key-first_top { padding-top: 14px; height: 0; overflow: visible; }
+.st-key-change_language button { min-height: 44px; padding: 0; color: #5B5F68; }
+.st-key-name_row { gap: 18px !important; flex-wrap: nowrap !important; }
+
+/* ---------- Languages written from right to left ---------- */
+/* Every paragraph follows its own language, so English names inside Arabic stay in the right order */
+.stChatMessage :is(p, li, h1, h2, h3, h4), .stChatInput textarea, .stTextArea textarea, .stTextInput input,
+[class*="st-key-rtl_"] :is(p, li, h1, h2, h3, h4) { unicode-bidi: plaintext; text-align: start; }
+/* and lists have their dots on the right */
+[class*="st-key-rtl_"] { direction: rtl; }
+[class*="st-key-rtl_"] li { margin: .2em 1.15em .2em 0; }
+[class*="st-key-rtl_"] :is(ul, ol) { padding: 0; }
+[class*="st-key-ltr_"] { direction: ltr; }
+/* The name and the language button stay on the left, because Streamlit's own menu is on the right */
+.st-key-first_top, .st-key-name_row { direction: ltr; }
+
 /* ---------- Features ---------- */
 .st-key-menu { justify-content: center; gap: 10px !important; flex-wrap: nowrap !important; }
 .st-key-menu button { min-height: 44px; padding: 6px 20px; border-radius: 22px; border-color: transparent; background: #F3F4F6; }
@@ -85,6 +110,8 @@
     .stMainBlockContainer { padding: 0 16px 40px; }
     .brand { padding-top: 92px; }
     .brand h1 { font-size: 72px; }
+    .brand-small { padding-top: 56px; }
+    .st-key-languages { grid-template-columns: 1fr 1fr; }
     .brand h1 span { font-size: 22px; }
     .brand p { font-size: 15px; }
     .st-key-menu { gap: 8px !important; }
