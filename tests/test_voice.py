@@ -5,6 +5,7 @@ import wave
 from types import SimpleNamespace
 
 import numpy as np
+from google import genai
 
 import voice
 
@@ -81,3 +82,16 @@ def test_no_speech_gives_no_invented_translation():
 def test_reading_aloud_falls_back_to_the_next_voice():
     assert voice.read_aloud(FakeClient({"a": RuntimeError("limit"), "b": b"sound"}), "Hi", ["a", "b"]) == b"sound"
     assert voice.read_aloud(FakeClient({"a": RuntimeError("limit")}), "Hi", ["a"]) is None
+
+
+def test_the_voice_is_asked_for_on_the_version_of_the_api_that_has_it(monkeypatch):
+    asked = []
+    client = genai.Client(api_key="none")
+    monkeypatch.setattr(client._api_client, "_request", lambda request, *rest, **more: asked.append(request.url) or 1 / 0)
+    assert voice.read_aloud(client, "Hi", ["a"]) is None
+    assert len(asked) == 1 and "/v1beta/models/a:generateContent" in asked[0]
+
+
+def test_a_failure_is_written_to_the_log(caplog):
+    voice.read_aloud(FakeClient({"a": RuntimeError("daily limit")}), "Hi", ["a"])
+    assert "daily limit" in caplog.text
