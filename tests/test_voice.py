@@ -95,3 +95,27 @@ def test_the_voice_is_asked_for_on_the_version_of_the_api_that_has_it(monkeypatc
 def test_a_failure_is_written_to_the_log(caplog):
     voice.read_aloud(FakeClient({"a": RuntimeError("daily limit")}), "Hi", ["a"])
     assert "daily limit" in caplog.text
+
+
+def test_numbers_and_prices_are_said_in_nepali():
+    assert voice.nepali_to_say("रु. 500") == "रुपैयाँ  ५००"
+
+
+def test_nepali_is_read_by_the_voice_on_the_server(monkeypatch):
+    class FakePiper:
+        def synthesize_wav(self, text, sound):
+            sound.setnchannels(1)
+            sound.setsampwidth(2)
+            sound.setframerate(22050)
+            sound.writeframes(text.encode())
+
+    monkeypatch.setattr(voice, "nepali_voice", FakePiper())
+    assert voice.read_nepali_aloud("नमस्ते").startswith(b"RIFF")
+
+
+def test_a_damaged_download_of_the_voice_is_never_used(monkeypatch, tmp_path, caplog):
+    monkeypatch.setattr(voice, "nepali_voice", None)
+    monkeypatch.setattr(voice.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(voice.urllib.request, "urlopen", lambda *rest, **more: io.BytesIO(b"something else"))
+    assert voice.read_nepali_aloud("नमस्ते") is None
+    assert not list(tmp_path.iterdir()) and "not the expected file" in caplog.text
