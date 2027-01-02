@@ -1,10 +1,14 @@
 """The translator of the Translate page: from typed text or from a recording, and reading aloud."""
 import io
 import json
+import logging
 import wave
 
 import numpy as np
 from google.genai import types
+
+# What goes wrong is written here. On the live site: "Manage app" in the corner, for the owner only
+log = logging.getLogger(__name__)
 
 # Models that read text aloud, in order. They have their own daily limit, apart from the other models
 VOICE_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"]
@@ -59,7 +63,8 @@ Return JSON with exactly these keys:
             )
             data = json.loads(response.text)
             result = {key: (data.get(key) or "").strip() for key in ("heard", "translation", "pronunciation")}
-        except Exception:
+        except Exception as error:
+            log.warning("%s could not translate: %s", model_name, error)
             continue  # this model is busy (or gave a bad reply), try the next one
         if recording and not result["heard"]:
             result["translation"] = ""  # nothing was said, so there is nothing to translate
@@ -77,12 +82,15 @@ def read_aloud(client, text, models=VOICE_MODELS):
                 model=model_name,
                 contents=text,
                 config=types.GenerateContentConfig(
+                    # The normal version of the Gemini API ("v1") doesn't accept a speech_config
+                    http_options=types.HttpOptions(api_version="v1beta"),
                     response_modalities=["AUDIO"],
                     speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(voice=VOICE_NAME)),
                 ),
             )
             sound = response.candidates[0].content.parts[0].inline_data.data
-        except Exception:
+        except Exception as error:
+            log.warning("%s could not read aloud: %s", model_name, error)
             continue  # this model is busy or its daily limit is reached, try the next one
         if sound:
             return sound
