@@ -182,7 +182,7 @@ def find_passages(client, question, previous_question, passages, vectors):
 # ---------- Step 5: the prompt, and the sources behind the answer ----------
 # Rules for every answer, with and without the search
 ANSWER_RULES = """When you don't know, also say who can help, such as the ticket counter or a local guide, and name one thing about this topic or place that you can answer. Never guess the missing fact.
-You are talking to the visitor. Notes such as "tell visitors to confirm" or "Safe answer" are for you: follow them, but never repeat them. Say "Please confirm", not "Tell visitors to confirm"."""
+You are talking to the visitor. Notes such as "tell visitors to confirm" or "Safe answer" are for you: follow them by speaking to the visitor directly, in the language of your answer, and never repeat the note itself."""
 
 
 def list_of_places(passages):
