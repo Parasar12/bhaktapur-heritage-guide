@@ -8,6 +8,7 @@ from languages import (APP_LANGUAGES, LANGUAGES, MORE_LANGUAGES, app_language_fo
                        load_translation, reply_rule)
 from places import AREAS, PHOTO_FOLDER, load_places
 import rag
+import voice
 import pydeck as pdk
 import streamlit as st
 from google import genai
@@ -441,38 +442,72 @@ if mode == "📍 Places":
 # =====================================================================
 # MODE 2: TALK TO LOCALS (two-way translator)
 # =====================================================================
-def translate(text, target_language):
-    """Translate text and return (translation, pronunciation), or None if the AI is unavailable."""
-    prompt = f"""Translate the text below into {target_language}.
-It is part of a conversation between a tourist and a local person in Bhaktapur, Nepal,
-for example a shopkeeper, taxi driver or temple caretaker.
-Keep the translation natural, polite and simple, the way people really speak.
+listen_button = st.components.v2.component("listen_button", html=voice.LISTEN_HTML, css=voice.LISTEN_CSS,
+                                           js=voice.LISTEN_JS)
 
-Return JSON with exactly two keys:
-"translation": the translation, written in the normal script of {target_language}
-"pronunciation": how to say the translation out loud, written in English letters
 
-TEXT: {text}"""
+@st.cache_data(show_spinner=False, max_entries=50)
+def translation_aloud(text):
+    """The AI reading a text, remembered so that the same text is only made once."""
+    sound = voice.read_aloud(client, text)
+    if sound is None:
+        raise RuntimeError("no voice available")  # an error isn't remembered, so the next tap tries again
+    return sound
 
-    for model_name in MODELS:
+
+def translate_speech(side, recording, spoken_language, target_language):
+    """Translate a new recording, and put what was heard in the text box so it can be corrected.
+
+    side is "to_local" or "to_tourist", and its text box has the key side + "_text".
+    """
+    if recording is None or recording.file_id == st.session_state.get(side + "_recording"):
+        return  # nothing recorded, or already translated
+    st.session_state[side + "_recording"] = recording.file_id
+    sound = recording.getvalue()
+    if voice.is_silent(sound):
+        st.session_state[side] = {"problem": "not_heard"}
+        return
+    with st.spinner(t("translating")):
+        result = voice.translate(client, MODELS, target_language, recording=sound, spoken_language=spoken_language)
+    if result and result["heard"]:
+        st.session_state[side + "_text"] = result["heard"]
+    st.session_state[side] = (result if result and result["heard"]
+                              else {"problem": "not_heard" if result else "ai_error"})
+
+
+def translate_typed(side, text, target_language):
+    with st.spinner(t("translating")):
+        result = voice.translate(client, MODELS, target_language, text=text)
+    st.session_state[side] = result or {"problem": "ai_error"}
+
+
+def show_translation(side, title, code, show_pronunciation):
+    """Show a translation in large text so the other person can read it, with a button to hear it."""
+    result = st.session_state.get(side)
+    if result is None:
+        return
+    if "problem" in result:
+        message = t(result["problem"])
+        if side == "to_tourist" and language != "ne":  # the local person, who was speaking, reads Nepali
+            message = f"{load_translation('ne')['ui'][result['problem']]}\n\n{message}"
+        st.error(message)
+        return
+    st.write(f"**{title}**")
+    st.html(f'<div class="say" dir="auto">{html.escape(result["translation"])}</div>')
+    if show_pronunciation and result["pronunciation"]:
+        st.markdown(f":material/record_voice_over: {t('say_like')} **{keep_tildes(result['pronunciation'])}**")
+
+    tapped = listen_button(data={"text": result["translation"], "code": code, "label": t("listen")},
+                           key="listen_" + side, on_needs_ai_change=lambda: None)
+    if tapped.needs_ai:
         try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config=types.GenerateContentConfig(response_mime_type="application/json"),
-            )
-            data = json.loads(response.text)
-            return data.get("translation", ""), data.get("pronunciation", "")
-        except Exception:
-            continue  # this model is busy (or gave a bad reply), try the next one
-    return None
-
-
-def show_big(translation, pronunciation):
-    """Show a translation in large text so the other person can read it easily."""
-    st.html(f'<div class="say" dir="auto">{html.escape(translation)}</div>')
-    if pronunciation:
-        st.markdown(f":material/volume_up: {t('say_like')} **{keep_tildes(pronunciation)}**")
+            with st.spinner(t("making_voice")):
+                result["sound"] = translation_aloud(result["translation"])
+            st.audio(result["sound"], format="audio/wav", autoplay=True)
+        except RuntimeError:
+            st.warning(t("no_voice"))
+    elif "sound" in result:
+        st.audio(result["sound"], format="audio/wav")
 
 
 if mode == "🗣️ Talk to locals":
@@ -488,49 +523,37 @@ if mode == "🗣️ Talk to locals":
 
     # ----- Tourist -> Local -----
     st.markdown(f"#### {t('you_say')}")
-    tourist_text = st.text_area(t("type_in", language=own_name), key="tourist_text", placeholder=t("type_example"))
+    recording = st.audio_input(t("speak_in", language=own_name), key="to_local_voice")
+    translate_speech("to_local", recording, tourist_language, "Nepali")
+    tourist_text = st.text_area(t("type_in", language=own_name), key="to_local_text", placeholder=t("type_example"))
     if st.button(t("to_nepali"), type="primary", width="stretch"):
         if tourist_text.strip():
-            with st.spinner(t("translating")):
-                result = translate(tourist_text, "Nepali")
-            st.session_state.to_local = result if result else ("error", "")
+            translate_typed("to_local", tourist_text, "Nepali")
         else:
             st.warning(t("type_first"))
-
-    if "to_local" in st.session_state:
-        translation, pronunciation = st.session_state.to_local
-        if translation == "error":
-            st.error(t("ai_error"))
-        else:
-            st.write(f"**{t('show_local')}**")
-            show_big(translation, pronunciation)
+    show_translation("to_local", t("show_local"), "ne", show_pronunciation=True)
 
     st.divider()
 
     # ----- Local -> Tourist -----
     # The local person reads Nepali, so this part is in Nepali as well
     st.markdown(f"#### {t('they_reply')}")
+    speak_label = "स्थानीय व्यक्ति यहाँ नेपालीमा बोल्नुहोस्"
     nepali_label = "स्थानीय व्यक्ति यहाँ नेपालीमा लेख्नुहोस्"
     if language != "ne":
+        speak_label += f" · {t('speak_in', language='नेपाली')}"
         nepali_label += f" · {t('type_in', language='नेपाली')}"
-    local_text = st.text_area(nepali_label, key="local_text", placeholder="जस्तै: यो पाँच सय रुपैयाँ हो।")
+    recording = st.audio_input(speak_label, key="to_tourist_voice")
+    translate_speech("to_tourist", recording, "Nepali", tourist_language)
+    local_text = st.text_area(nepali_label, key="to_tourist_text", placeholder="जस्तै: यो पाँच सय रुपैयाँ हो।")
     if st.button(t("to_yours", language=own_name), type="primary", width="stretch"):
         if local_text.strip():
-            with st.spinner(t("translating")):
-                result = translate(local_text, tourist_language)
-            st.session_state.to_tourist = result if result else ("error", "")
+            translate_typed("to_tourist", local_text, tourist_language)
         else:
             st.warning("कृपया पहिले केही लेख्नुहोस्।" + ("" if language == "ne" else f" ({t('type_first')})"))
+    show_translation("to_tourist", t("they_said"), talk_language, show_pronunciation=False)
 
-    if "to_tourist" in st.session_state:
-        translation, pronunciation = st.session_state.to_tourist
-        if translation == "error":
-            st.error(t("ai_error"))
-        else:
-            st.write(f"**{t('they_said')}**")
-            show_big(translation, "")
-
-    st.caption(t("talk_note"))
+    st.caption(t("talk_note") + " " + t("voice_note"))
 
 
 # =====================================================================

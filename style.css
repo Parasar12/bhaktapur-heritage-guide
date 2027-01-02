@@ -105,6 +105,10 @@
 /* ---------- Translation, large enough to show someone ---------- */
 .say { background: #B3261E; color: #FFFFFF; border-radius: 10px; padding: 20px 22px; font-size: 32px; line-height: 1.4; font-weight: 600; }
 
+/* The microphone is the first thing to tap, so it is large and red */
+[data-testid="stAudioInputActionButton"]:first-of-type { min-width: 44px; min-height: 44px; color: #B3261E; }
+[data-testid="stAudioInputActionButton"]:first-of-type svg { width: 28px; height: 28px; }
+
 /* ---------- Phones ---------- */
 @media (max-width: 640px) {
     .stMainBlockContainer { padding: 0 16px 40px; }
