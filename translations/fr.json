@@ -13,6 +13,7 @@
     "change_language": "Changer de langue",
     "tell_me": "Parlez-moi de ce lieu : {place}",
     "tell_more": "Dites-m'en plus sur ce lieu : {place}",
+    "finding": "Recherche de la réponse…",
     "ai_error": "Désolé, l'IA est injoignable pour le moment. Réessayez dans une minute.",
     "problem_empty": "Désolé, l'IA n'a pas donné de réponse. Réessayez ou posez la question autrement.",
     "problem_cut": "Cette réponse a été coupée avant la fin.",

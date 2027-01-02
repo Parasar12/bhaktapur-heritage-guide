@@ -13,6 +13,7 @@
     "change_language": "更换语言",
     "tell_me": "请介绍一下这个地方：{place}",
     "tell_more": "请再多介绍一下这个地方：{place}",
+    "finding": "正在查找答案…",
     "ai_error": "抱歉，暂时无法连接 AI。请过一分钟再试。",
     "problem_empty": "抱歉，AI 没有给出回答。请重试，或换一种方式提问。",
     "problem_cut": "这个回答在结束前中断了。",

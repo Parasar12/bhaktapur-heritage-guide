@@ -13,6 +13,7 @@
     "change_language": "Sprache ändern",
     "tell_me": "Erzählen Sie mir von diesem Ort: {place}",
     "tell_more": "Erzählen Sie mir mehr über diesen Ort: {place}",
+    "finding": "Antwort wird gesucht…",
     "ai_error": "Die KI ist gerade leider nicht erreichbar. Bitte versuchen Sie es in einer Minute noch einmal.",
     "problem_empty": "Die KI hat leider keine Antwort gegeben. Bitte versuchen Sie es erneut oder fragen Sie anders.",
     "problem_cut": "Diese Antwort wurde vor dem Ende abgebrochen.",
