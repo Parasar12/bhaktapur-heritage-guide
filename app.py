@@ -7,6 +7,8 @@ import pandas as pd
 from answers import PROBLEMS, keep_tildes, stream_answer
 from languages import (APP_LANGUAGES, LANGUAGES, MORE_LANGUAGES, app_language_for, is_rtl, label,
                        load_translation, reply_rule)
+from photo_guide import (PhotoReport, load_details, build_photo_prompt,
+                         check_report, build_question_prompt)
 from places import AREAS, PHOTO_FOLDER, load_places
 import rag
 import pydeck as pdk
@@ -55,7 +57,14 @@ def get_client():
     return genai.Client(http_options=types.HttpOptions(timeout=30000))
 
 
+@st.cache_data
+def load_visual_details(version):
+    """version is the last time the file changed, so a corrected detail shows right away."""
+    return load_details()
+
+
 knowledge, places = load_knowledge()
+visual_details = load_visual_details(os.path.getmtime("data/visual_details.json"))
 client = get_client()
 
 
@@ -541,113 +550,138 @@ if mode == "🗣️ Talk to locals":
 # =====================================================================
 # MODE 3: WHAT IS THIS? (photo recognition)
 # =====================================================================
-def identify_photo(image_bytes, mime_type, reply_language, visitor_question=""):
-    """Ask the AI which place is in the photo. Returns a dict, or None if the AI is unavailable."""
-    place_names = ", ".join(place.split(" (")[0] for place in places)
+PLACE_NAMES = [place.split(" (")[0] for place in places]
 
-    if visitor_question.strip():
-        question_part = f"""
-Step 3: The visitor also asks: "{visitor_question}"
-Answer this question in your explanation, using ONLY the INFORMATION below and what you can
-clearly see in the photo. If the answer is not in the information, say you don't know."""
-    else:
-        question_part = ""
 
-    prompt = f"""You are a tour guide for Bhaktapur, Nepal. A visitor has taken this photo.
-
-Step 1: Decide whether the photo shows one of these places: {place_names}.
-Only choose a place if you can really see features that match the INFORMATION below.
-If it is not one of these places, or you are not sure, use "unknown".
-
-Step 2: Write a short, friendly explanation for the visitor in {reply_language}:
-- If you identified a place, describe what they are looking at using ONLY the INFORMATION below,
-  and point out one or two things they can spot in their photo.
-- If the place is "unknown", describe what you can see in general terms, clearly say it is not one
-  of the places you have verified information about, and do not invent history or facts.
-{question_part}
-
-Return JSON with exactly these keys:
-"place": the exact place name from the list above, or "unknown"
-"confidence": "high", "medium" or "low"
-"explanation": the explanation, using Markdown formatting
-
-INFORMATION:
-{knowledge}"""
-
+def ask_about_image(image_bytes, mime_type, prompt, config=None):
+    """Send a photo and a prompt to the AI. Yields each model's reply until one is usable."""
     image = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
-
     for model_name in MODELS:
         try:
             response = client.models.generate_content(
-                model=model_name,
-                contents=[image, prompt],
-                config=types.GenerateContentConfig(response_mime_type="application/json"),
-            )
-            return json.loads(response.text)
+                model=model_name, contents=[image, prompt], config=config)
+            if response.text:
+                yield response.text
         except Exception:
-            continue  # this model is busy (or gave a bad reply), try the next one
+            continue  # this model is busy, try the next one
+
+
+def describe_photo(image_bytes, mime_type, reply_language):
+    """Describe what is in the photo. Returns a checked report, or None if the AI is unavailable."""
+    prompt = build_photo_prompt(PLACE_NAMES, knowledge, visual_details, reply_language)
+    config = types.GenerateContentConfig(response_mime_type="application/json",
+                                         response_schema=PhotoReport)
+    for reply in ask_about_image(image_bytes, mime_type, prompt, config):
+        try:
+            return check_report(json.loads(reply), PLACE_NAMES, visual_details)
+        except (ValueError, AttributeError, TypeError):
+            continue  # not a proper report, try the next model
     return None
+
+
+def answer_photo_question(image_bytes, mime_type, question, place):
+    """Answer a question about the photo. Returns the answer, or None if the AI is unavailable."""
+    prompt = build_question_prompt(question, place, knowledge, visual_details,
+                                   reply_rule(language, tapped=False))
+    return next(ask_about_image(image_bytes, mime_type, prompt), None)
+
+
+def remembered(key, work):
+    """Run work() once per key, so the same photo is not sent to the AI on every page refresh."""
+    results = st.session_state.setdefault("photo_results", {})
+    if key not in results:
+        with st.spinner(t("looking")):
+            results[key] = work()
+    if results[key] is None:
+        st.error(t("ai_error"))
+        st.button(t("try_again"), key="retry_" + key, icon=":material/refresh:",
+                  on_click=results.pop, args=(key, None))
+    return results[key]
+
+
+def find_place(english_name):
+    """The AI answers with the English name. This gives the place with its name in the visitor's language."""
+    return next(place for place in place_info if place["english_name"] == english_name)
+
+
+def show_report(report):
+    if report["place"] != "unknown":
+        badge = {"high": "🟢", "medium": "🟡"}[report["confidence"]] + " " + t(report["confidence"])
+        st.success(f"📍 **{find_place(report['place'])['name']}** · {t('confidence')}: {badge}")
+    elif report["possible_place"]:
+        st.info(f"🤔 {t('photo_maybe', place=find_place(report['possible_place'])['name'])}")
+    else:
+        st.info(f"🤔 {t('photo_unknown')}")
+
+    st.markdown(f"#### 👁️ {t('what_i_see')}")
+    with text_box(report["overview"], "photo_overview"):
+        st.markdown(keep_tildes(report["overview"]))
+    for i, detail in enumerate(report["details"]):
+        with st.container(border=True), text_box(detail["what"], f"photo_detail_{i}"):
+            where = f"**{detail['where']}:** " if detail["where"] else ""
+            st.markdown(keep_tildes(where + detail["what"]))
+            if detail["meaning"]:
+                st.markdown(f"📖 {keep_tildes(detail['meaning'])} [{t('sources')}]({detail['source']})")
+
+    st.markdown(f"#### ✅ {t('verified_history')}")
+    if report["history"]:
+        with text_box(report["history"], "photo_history"):
+            st.markdown(keep_tildes(report["history"]))
+    else:
+        st.markdown(t("no_history"))
+        if report["place"] == "unknown" and any(detail["meaning"] for detail in report["details"]):
+            st.caption(t("general_notes"))
+
+
+def use_photo_from(source):
+    st.session_state.photo_source = source
 
 
 if mode == "📸 What is this?":
     st.subheader(f"📸 {t('photo_title')}")
     st.write(t("photo_intro"))
 
-    reply_language = LANGUAGES[language][1]
-
     upload_tab, camera_tab = st.tabs([f"🖼️ {t('upload_tab')}", f"📷 {t('camera_tab')}"])
     with upload_tab:
-        uploaded = st.file_uploader(t("choose_photo"), type=["jpg", "jpeg", "png", "webp"])
+        uploaded = st.file_uploader(t("choose_photo"), type=["jpg", "jpeg", "png", "webp"],
+                                    on_change=use_photo_from, args=("upload",))
     with camera_tab:
-        captured = st.camera_input(t("point_camera"))
+        captured = st.camera_input(t("point_camera"), on_change=use_photo_from, args=("camera",))
 
-    photo = captured or uploaded
+    # If there are two photos, use the newest one
+    if st.session_state.get("photo_source") == "upload":
+        photo = uploaded or captured
+    else:
+        photo = captured or uploaded
 
     if photo is not None:
-        st.image(photo, use_container_width=True)
+        st.image(photo, width="stretch")
+        image_bytes = photo.getvalue()
+        mime_type = photo.type or "image/jpeg"
 
-        photo_question = st.text_input(
-            f"❓ {t('photo_question')}",
-            placeholder=t("photo_example"),
-            key="photo_question",
-        )
+        # A short fingerprint of the photo and language, so an old answer is never shown for a new photo
+        photo_id = hashlib.md5(image_bytes + language.encode("utf-8")).hexdigest()
 
-        # A short fingerprint of the photo, question and language, so an old answer is never shown for a new one
-        photo_id = hashlib.md5(photo.getvalue() + (language + photo_question).encode("utf-8")).hexdigest()
+        # No button: the description starts as soon as there is a photo
+        report = remembered(photo_id, lambda: describe_photo(image_bytes, mime_type, LANGUAGES[language][1]))
 
-        button_label = "🔍 " + t("identify_answer" if photo_question.strip() else "identify")
-        if st.button(button_label, type="primary", use_container_width=True):
-            with st.spinner(t("looking")):
-                result = identify_photo(photo.getvalue(), photo.type or "image/jpeg",
-                                        reply_language, photo_question)
-            st.session_state.photo_result = result if result else {"error": True}
-            st.session_state.photo_result_id = photo_id
+        if report:
+            show_report(report)
 
-        if st.session_state.get("photo_result_id") == photo_id:
-            result = st.session_state.photo_result
-            if result.get("error"):
-                st.error(t("ai_error"))
-            else:
-                place = result.get("place", "unknown")
-                confidence = result.get("confidence", "low")
-                if confidence not in ("high", "medium"):
-                    confidence = "low"
-                badge = {"high": "🟢", "medium": "🟡", "low": "🔴"}[confidence] + " " + t(confidence)
-                # The AI answers with the English name
-                known = [p for p in place_info if p["english_name"] == place.split(" (")[0]]
-                place_name = known[0]["name"] if known else place
+            st.divider()
+            photo_question = st.text_input(f"❓ {t('photo_question')}", placeholder=t("photo_example"),
+                                           key="photo_question_" + photo_id).strip()
+            if photo_question:
+                question_id = hashlib.md5((photo_id + photo_question).encode("utf-8")).hexdigest()
+                answer = remembered(question_id, lambda: answer_photo_question(
+                    image_bytes, mime_type, photo_question, report["place"]))
+                if answer:
+                    with text_box(answer, "photo_answer"):
+                        st.markdown(keep_tildes(answer))
 
-                if place != "unknown":
-                    st.success(f"📍 **{place_name}** · {t('confidence')}: {badge}")
-                else:
-                    st.info(f"🤔 {t('photo_unknown')}")
-
-                with text_box(result.get("explanation", ""), "photo_answer"):
-                    st.markdown(keep_tildes(result.get("explanation", "")))
-
-                if place != "unknown":
-                    question_name = name_for_question(known[0]) if known else place
-                    st.button(f"💬 {t('ask_more', place=place_name)}", use_container_width=True,
-                              on_click=ask, args=(t("tell_more", place=question_name), True))
+            if report["place"] != "unknown":
+                place = find_place(report["place"])
+                st.button(f"💬 {t('ask_more', place=place['name'])}", width="stretch",
+                          on_click=ask, args=(t("tell_more", place=name_for_question(place)), True))
 
     st.caption(t("photo_note"))

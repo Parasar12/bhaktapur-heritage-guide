@@ -1,0 +1,399 @@
+{
+  "last_checked": "2026-12-29",
+  "details": [
+    {
+      "id": "torana",
+      "places": [],
+      "name": "Torana",
+      "looks_like": "A decorated panel above a doorway or window, often semicircular, in wood or metal.",
+      "meaning": "The upper panel that frames the top of a doorway or window on Nepalese shrines, temples and monasteries. The word is Sanskrit and usually refers to a gateway.",
+      "source": "https://rubinmuseum.org/projecthimalayanart/glossary/torana/"
+    },
+    {
+      "id": "chepu",
+      "places": [],
+      "name": "Chepu (Kirtimukha)",
+      "looks_like": "A grimacing lion-like face with fangs at the top centre of a torana, often with snakes coming from its mouth.",
+      "meaning": "A mask-like face of a fanged beast, placed above the centre of a torana.",
+      "source": "https://rubinmuseum.org/projecthimalayanart/essays/torana-of-the-main-shrine-at-yetakha-baha/"
+    },
+    {
+      "id": "makara",
+      "places": [],
+      "name": "Makara",
+      "looks_like": "A water creature with an elephant-like trunk and a curling tail, at the lower left and right of a torana.",
+      "meaning": "A mythical water creature. In Newar art it represents a rain cloud.",
+      "source": "https://rubinmuseum.org/projecthimalayanart/essays/torana-of-the-main-shrine-at-yetakha-baha/"
+    },
+    {
+      "id": "naga",
+      "places": [],
+      "name": "Naga",
+      "looks_like": "A snake, or a figure that is half snake and half human, on a torana or door.",
+      "meaning": "A serpent spirit, often shown on Nepalese toranas and temple doors.",
+      "source": "https://rubinmuseum.org/projecthimalayanart/glossary/torana/"
+    },
+    {
+      "id": "garuda",
+      "places": [],
+      "name": "Garuda",
+      "looks_like": "A winged figure with a human face, flying, or kneeling in front of a temple.",
+      "meaning": "The bird-like being who carries the god Vishnu and is devoted to him.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "tundal",
+      "places": [],
+      "name": "Tundal (roof strut)",
+      "looks_like": "A carved wooden beam set diagonally between the wall and the overhanging roof.",
+      "meaning": "It carries the weight of the roof. Many are carved with gods, guardians or dancers, and many are believed to give spiritual protection.",
+      "source": "https://nepaltraveller.com/sidetrack/tundal-in-nepalese-architecture"
+    },
+    {
+      "id": "gajur",
+      "places": [],
+      "name": "Gajur (pinnacle)",
+      "looks_like": "A metal point, often golden, at the very top of the roof.",
+      "meaning": "The topmost part of a temple, usually made of copper, brass or iron and often plated with gold or silver on major temples.",
+      "source": "https://www.webpages.uidaho.edu/arch499/nonwest/nepal/Pagoda%20Features.htm"
+    },
+    {
+      "id": "tiered_roof",
+      "places": [],
+      "name": "Tiered pagoda roof",
+      "looks_like": "Two or more sloping roofs stacked above each other, smaller towards the top.",
+      "meaning": "Newar temples are usually built in this pagoda form.",
+      "source": "https://en.wikipedia.org/wiki/Newar_architecture"
+    },
+    {
+      "id": "brick_and_wood",
+      "places": [],
+      "name": "Red brick and carved wood",
+      "looks_like": "Red brick walls with dark carved wooden doors, windows or beams.",
+      "meaning": "Red brick together with finely carved wood is a defining feature of Newar architecture.",
+      "source": "https://en.wikipedia.org/wiki/Newar_architecture"
+    },
+    {
+      "id": "tikijhya",
+      "places": [],
+      "name": "Tikijhya (lattice window)",
+      "looks_like": "A window filled with a fine wooden lattice.",
+      "meaning": "The most common window in traditional Newar buildings. It lets in light and air while hiding the room from people passing by.",
+      "source": "https://en.wikipedia.org/wiki/Newar_window"
+    },
+    {
+      "id": "sanjhya",
+      "places": [],
+      "name": "Sanjhya (bay window)",
+      "looks_like": "A large window that projects from the middle of the front wall, usually in three parts.",
+      "meaning": "The classic Newar bay window. Its lattice shutters open upwards.",
+      "source": "https://en.wikipedia.org/wiki/Newar_window"
+    },
+    {
+      "id": "pasukha_jhya",
+      "places": [],
+      "name": "Pasukha Jhya (five-part window)",
+      "looks_like": "A small window made of five units side by side.",
+      "meaning": "The five units symbolise the Five Buddhas. It is mostly found on the shrine houses of monasteries.",
+      "source": "https://en.wikipedia.org/wiki/Newar_window"
+    },
+    {
+      "id": "nyatapola_wrestlers",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The two wrestlers",
+      "looks_like": "A pair of large stone men on the lowest step of the staircase.",
+      "meaning": "Two wrestlers named Jai and Pratap. They are the first of five pairs of guardians, and each pair is said to be ten times stronger than the pair below.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_elephants",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The two elephants",
+      "looks_like": "A pair of stone elephants on the second step from the bottom.",
+      "meaning": "The second pair of guardians, said to be ten times stronger than the wrestlers below them.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_lions",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The two lions",
+      "looks_like": "A pair of stone lions on the third step from the bottom.",
+      "meaning": "Mythical big cats called singhas, the third pair of guardians, said to be ten times stronger than the elephants below them.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_griffins",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The two griffins",
+      "looks_like": "A pair of griffin-like stone creatures on the fourth step from the bottom.",
+      "meaning": "Creatures called sardulas, the fourth pair of guardians, said to be ten times stronger than the lions below them.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_goddesses",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "Simhini and Vyaghrini",
+      "looks_like": "A pair of stone goddesses on the highest step, nearest the door.",
+      "meaning": "Two tantric goddesses, the strongest of all the guardians on the staircase.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_base",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The five-level base",
+      "looks_like": "Five stepped platforms under the temple.",
+      "meaning": "The base was paved with 102,304 bricks.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_bells",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The wind bells",
+      "looks_like": "Rows of small bells hanging along the edges of the roofs.",
+      "meaning": "The five roofs hold 529 wind bells, from 48 on the top roof to 168 on the lowest.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "nyatapola_gajur",
+      "places": [
+        "Nyatapola Temple"
+      ],
+      "name": "The golden pinnacle",
+      "looks_like": "The golden point on top of the fifth roof.",
+      "meaning": "It was made by 40 smiths, led by Navamising, over 99 days.",
+      "source": "https://en.wikipedia.org/wiki/Nyatapola"
+    },
+    {
+      "id": "golden_gate_garuda",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "55 Window Palace"
+      ],
+      "name": "Garuda on the Golden Gate",
+      "looks_like": "A winged golden figure with snakes at the top of the golden gateway.",
+      "meaning": "Garuda wrestling with supernatural serpents, on the torana above the Golden Gate.",
+      "source": "https://www.lonelyplanet.com/points-of-interest/golden-gate/1438149"
+    },
+    {
+      "id": "golden_gate_taleju",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "55 Window Palace"
+      ],
+      "name": "Taleju on the Golden Gate",
+      "looks_like": "A golden goddess with four heads and ten arms in the middle of the panel above the golden door.",
+      "meaning": "The goddess Taleju Bhawani, the family deity of the Malla kings.",
+      "source": "https://www.lonelyplanet.com/points-of-interest/golden-gate/1438149"
+    },
+    {
+      "id": "golden_gate_vases",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "55 Window Palace"
+      ],
+      "name": "The vases beside the Golden Gate",
+      "looks_like": "A vase on each side of the golden gateway.",
+      "meaning": "The vases symbolise good fortune.",
+      "source": "https://thelongestwayhome.com/travel-guides/nepal/bhaktapur/golden-gate-sundhoka.html"
+    },
+    {
+      "id": "bhupatindra_column",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "55 Window Palace"
+      ],
+      "name": "Statue of King Bhupatindra Malla",
+      "looks_like": "A golden seated king with his palms pressed together, on a tall stone column.",
+      "meaning": "The king faces his goddess, Taleju. The statue is gold-plated bronze and has a bullet hole in its leg from the 1769 Battle of Bhaktapur.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "palace_portal_guardians",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "55 Window Palace"
+      ],
+      "name": "Guardians of the palace doorway",
+      "looks_like": "Two large stone lions with stone images of Narasimha and Hanuman beside a palace doorway.",
+      "meaning": "They flank the main doorway of the palace and are dated to 9 February 1698.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "palace_ragas",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "55 Window Palace"
+      ],
+      "name": "The musical carvings",
+      "looks_like": "A band of very small carvings between the ground and first floors of the palace.",
+      "meaning": "147 miniature carvings that represent musical ragas.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "ugrachandi_bhairava",
+      "places": [
+        "Bhaktapur Durbar Square"
+      ],
+      "name": "Ugrachandi and Ugrabhairava",
+      "looks_like": "Two large stone deities with many arms on either side of a gateway, next to two stone lions.",
+      "meaning": "Ugrachandi is on the left and Ugrabhairava on the right. They once flanked the entrance to the lost Basantapur palace, and the inscription dates them to 1706.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "siddhi_guardians",
+      "places": [
+        "Bhaktapur Durbar Square"
+      ],
+      "name": "Guardians of the Siddhi Lakshmi (Siddhi Vatsala) temple",
+      "looks_like": "Pairs of stone figures on the temple steps: a man and woman with a child and a dog, then camels, horses, rhinoceroses and mythical beasts.",
+      "meaning": "They guard the steps of this temple, which was consecrated in 1695 by King Jitamitra Malla.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "barking_bell",
+      "places": [
+        "Bhaktapur Durbar Square",
+        "Vatsala Durga Temple"
+      ],
+      "name": "The barking dog bell",
+      "looks_like": "A bell beside a Vatsala temple, smaller than the Taleju Bell.",
+      "meaning": "Offered by King Bhupatindra Malla. Local people call it the barking dog bell.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "taleju_bell",
+      "places": [
+        "Bhaktapur Durbar Square"
+      ],
+      "name": "The Taleju Bell",
+      "looks_like": "A very large bell hanging in its own frame in the square.",
+      "meaning": "Offered by King Ranajit Malla in 1737. Making it took four years and six months, and priests still ring it daily for the goddess Taleju.",
+      "source": "https://en.wikipedia.org/wiki/Bhaktapur_Durbar_Square"
+    },
+    {
+      "id": "changu_guardians",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "Animal guardians of the doors",
+      "looks_like": "Pairs of life-size stone animals beside the temple entrances: lions, sarabhas, griffins or elephants.",
+      "meaning": "A different pair of animals guards each of the four entrances.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "changu_struts",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "The struts of Vishnu",
+      "looks_like": "Carved and painted wooden figures under the roofs.",
+      "meaning": "They show the ten incarnations of Vishnu, along with other deities.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "changu_door",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "The gilded door",
+      "looks_like": "A golden door with carved snake figures.",
+      "meaning": "The carvings are Nagas, legendary beings that are half serpent and half human.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "changu_pillar_symbols",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "The pillar with Vishnu's symbols",
+      "looks_like": "A stone pillar at the western gate with objects at its top.",
+      "meaning": "The top holds a discus, a conch, a lotus and a sword.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "changu_garuda_narayan",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "Garuda Narayan sculpture",
+      "looks_like": "A stone carving of Vishnu riding on Garuda.",
+      "meaning": "A 7th-century sculpture that also appears on Nepal's 10-rupee banknote.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "changu_vishwarup",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "Vishwarup sculpture",
+      "looks_like": "A crowded stone relief of a god with many heads and arms.",
+      "meaning": "A 7th-century carving of the moment in the Bhagavad Gita when Krishna reveals his universal form to Arjun.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "changu_vikrant",
+      "places": [
+        "Changu Narayan Temple"
+      ],
+      "name": "Vishnu Vikrant sculpture",
+      "looks_like": "A stone relief of a many-armed god stretching one leg high to the side.",
+      "meaning": "A 7th-century sculpture of Vishnu as Trivikram, from the story of Vishnu and King Bali.",
+      "source": "https://en.wikipedia.org/wiki/Changu_Narayan_Temple"
+    },
+    {
+      "id": "dattatreya_wrestlers",
+      "places": [
+        "Dattatreya Square"
+      ],
+      "name": "The two wrestlers",
+      "looks_like": "Two large stone men on either side of the main steps.",
+      "meaning": "Malla wrestlers, the same two who stand on the lowest step of Nyatapola Temple.",
+      "source": "https://www.lonelyplanet.com/points-of-interest/dattatreya-temple/1432549"
+    },
+    {
+      "id": "dattatreya_pillars",
+      "places": [
+        "Dattatreya Square"
+      ],
+      "name": "Garuda, conch and disc on pillars",
+      "looks_like": "A Garuda statue, and a conch and a disc on pillars that rest on stone turtles, in front of the temple.",
+      "meaning": "A Garuda, a conch and a chakra disc stand before the temple.",
+      "source": "https://www.lonelyplanet.com/points-of-interest/dattatreya-temple/1432549"
+    },
+    {
+      "id": "dattatreya_porch",
+      "places": [
+        "Dattatreya Square"
+      ],
+      "name": "The front porch",
+      "looks_like": "The section that sticks out at the front of the temple.",
+      "meaning": "It was added later than the main temple.",
+      "source": "https://www.lonelyplanet.com/points-of-interest/dattatreya-temple/1432549"
+    },
+    {
+      "id": "peacock_window",
+      "places": [
+        "Dattatreya Square",
+        "Woodcarving Museum"
+      ],
+      "name": "The Peacock Window",
+      "looks_like": "A carved wooden window with a peacock spreading its tail in the centre.",
+      "meaning": "Known in Newari as Mhaykha Jhya. It shows a fan-tailed peacock.",
+      "source": "https://en.wikipedia.org/wiki/Newar_window"
+    }
+  ]
+}

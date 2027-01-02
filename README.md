@@ -16,7 +16,8 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - 🌐 **Your language first:** the app opens with a choice of language, and the whole app follows it: buttons, places, questions and answers. 15 languages are fully translated. For 53 more, the buttons stay in English and the AI answers in the visitor's language
 - ✅ **Grounded answers:** the AI answers **only** from a curated, sourced knowledge base, and says "I don't know" when the information isn't there, instead of making things up
 - ⚖️ **Honest about uncertainty:** where sources disagree (for example, the age of Changu Narayan Temple), the guide says so
-- 📸 **What is this?** Take or upload a photo of a temple or square, and the AI recognizes the place, explains it from verified data and says how confident it is. If the photo doesn't match a known place, it says so honestly instead of guessing
+- 📸 **What is this?** Take or upload a photo and the description starts by itself. The guide points out the statues, carvings and windows it can see, says where they are in the photo, and explains what they mean, with a link to the source
+- 🔍 **Seen or verified:** "What I see" is kept apart from "Verified history". For a place it doesn't know, the guide still describes the photo but gives no history
 - 🗣️ **Talk to locals:** a two-way translator so tourists can talk with shopkeepers, drivers and temple caretakers. The tourist types in their language and the app shows it in large Nepali text with a pronunciation guide; the local replies in Nepali and the app translates it back
 - 🔎 **Smart search (RAG):** finds the few passages that matter for each question, answers only from them, and shows the sources and the passages it used
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
@@ -49,7 +50,7 @@ The translations were written by AI and have not been checked by native speakers
 
 1. Each heritage site is stored as a text file in the `data/` folder, with its sources and a "last checked" date.
 2. When a visitor asks a question, the app gives Google's Gemini model the knowledge base together with strict instructions to answer only from it.
-3. In photo mode, the image and the knowledge base are sent to Gemini together (multimodal AI), so the place is identified and explained from the same verified data.
+3. In photo mode, the image goes to Gemini (multimodal AI) with the knowledge base and `data/visual_details.json`, a sourced list of architectural details. Gemini reports what it sees and which entry each detail matches. `photo_guide.py` then checks the report: a meaning is shown only if it points to a real entry that fits the place, and history only if the place was recognised with medium or high confidence.
 4. Everything is shown in a web interface built with Streamlit.
 
 ## Smart search (RAG)
