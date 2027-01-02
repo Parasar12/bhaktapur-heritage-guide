@@ -180,6 +180,11 @@ def find_passages(client, question, previous_question, passages, vectors):
 
 
 # ---------- Step 5: the prompt, and the sources behind the answer ----------
+# Rules for every answer, with and without the search
+ANSWER_RULES = """When you don't know, also say who can help, such as the ticket counter or a local guide, and name one thing about this topic or place that you can answer. Never guess the missing fact.
+You are talking to the visitor. Notes such as "tell visitors to confirm" or "Safe answer" are for you: follow them, but never repeat them. Say "Please confirm", not "Tell visitors to confirm"."""
+
+
 def list_of_places(passages):
     """One line per place. Always sent, so the AI can plan a visit or suggest places."""
     lines = {}
@@ -197,6 +202,7 @@ def build_prompt(question, history, found, passages):
     return f"""You are a friendly tour guide for Bhaktapur, Nepal.
 Answer the visitor's question using ONLY the passages and the list of places below.
 If the answer is not there, say you don't know. Do not use anything else you know.
+{ANSWER_RULES}
 Passages can be about a different place than the one the visitor means. Ignore those.
 After each fact from a passage, put that passage's number in square brackets, like [2] or [1][3].
 Reply in the same language the visitor uses, but always write the passage numbers as [1], [2], [3].
@@ -217,6 +223,7 @@ VISITOR'S NEW QUESTION: {question}"""
 def build_full_prompt(question, history, knowledge):
     """The way without RAG: send every place file. Used when the search is not available."""
     return f"""You are a friendly tour guide for Bhaktapur, Nepal.
+{ANSWER_RULES}
 Answer the visitor's question using ONLY the information below.
 If the answer is not in the information, say you don't know.
 Reply in the same language the visitor uses.
