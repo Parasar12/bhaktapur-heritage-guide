@@ -13,7 +13,7 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 ## What it does
 
 - 💬 **Chat-based guide:** ask anything about Bhaktapur's heritage sites in plain language
-- 🌐 **Multilingual:** replies in the same language the visitor uses
+- 🌐 **Your language first:** the app opens with a choice of language, and the whole app follows it: buttons, places, questions and answers. 15 languages are fully translated. For 53 more, the buttons stay in English and the AI answers in the visitor's language
 - ✅ **Grounded answers:** the AI answers **only** from a curated, sourced knowledge base, and says "I don't know" when the information isn't there, instead of making things up
 - ⚖️ **Honest about uncertainty:** where sources disagree (for example, the age of Changu Narayan Temple), the guide says so
 - 📸 **What is this?** Take or upload a photo of a temple or square, and the AI recognizes the place, explains it from verified data and says how confident it is. If the photo doesn't match a known place, it says so honestly instead of guessing
@@ -38,6 +38,12 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - **Suryabinayak and the south:** Anantalingeshwor Mahadev Temple, Ashapuri Mahadev Temple, Doleshwor Mahadev Temple, Kailashnath Mahadev Statue, Ranikot, Suryavinayak Temple
 
 To add a place, add one text file to `data/` and run `python build_index.py`. The top lines give its name, area and map position (see `places.py`), and the Places page, map and AI guide pick it up.
+
+## Languages
+
+The words of the app are in `translations/`, one file per language. To correct a translation, edit the text on the right-hand side in that file. To add a language, copy a file, translate it and add a line to `APP_LANGUAGES` in `languages.py`. A new place shows in English until its name and description are added under `places` in each file, and the tests list what is missing.
+
+The translations were written by AI and have not been checked by native speakers yet.
 
 ## How it works
 
