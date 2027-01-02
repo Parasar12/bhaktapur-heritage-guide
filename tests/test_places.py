@@ -1,6 +1,7 @@
 """Run from the project folder with: python -m pytest"""
 import glob
 import os
+import re
 
 from places import AREAS, PHOTO_FOLDER, load_photos, load_places
 
@@ -34,10 +35,17 @@ def test_every_place_has_a_short_description():
 
 def test_every_photo_has_a_file_and_full_credits():
     photos = load_photos()
-    assert "header" in photos
+    assert photos
     for name, photo in photos.items():
         assert os.path.exists(f"{PHOTO_FOLDER}/{photo['file']}"), name
-        assert name == "header" or os.path.exists(f"data/{name}.txt"), name
+        assert os.path.exists(f"data/{name}.txt"), name
         assert photo["author"] and photo["license"], name
         assert photo["license_url"].startswith("https://"), name
         assert photo["source"].startswith("https://"), name
+
+
+def test_first_page_places_have_a_photo():
+    source = open("app.py", encoding="utf-8").read()
+    names = re.findall(r'"(\w+)"', source.split("FIRST_PAGE_PLACES = [")[1].split("]")[0])
+    with_photo = {place["file"] for place in PLACES if place["photo"]}
+    assert names and set(names) <= with_photo

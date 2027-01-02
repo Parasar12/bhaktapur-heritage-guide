@@ -3,7 +3,7 @@ import json
 import html
 import hashlib
 import pandas as pd
-from places import AREAS, PHOTO_FOLDER, load_photos, load_places
+from places import AREAS, PHOTO_FOLDER, load_places
 import rag
 import pydeck as pdk
 import streamlit as st
@@ -11,7 +11,11 @@ from google import genai
 from google.genai import types
 
 # ---------- Page setup ----------
-st.set_page_config(page_title="Bhaktapur Heritage Guide", page_icon="🛕", layout="centered")
+# The name of the site. Change it here and it changes everywhere.
+SITE_NAME = "Guide"
+SITE_NAME_NEPALI = "मार्गदर्शक"
+
+st.set_page_config(page_title=f"{SITE_NAME} ({SITE_NAME_NEPALI})", page_icon="🛕", layout="centered")
 
 # Models to try, in order. If one is busy, we try the next one.
 MODELS = [
@@ -21,13 +25,9 @@ MODELS = [
     "gemini-2.5-flash-lite",
 ]
 
-# Questions shown as buttons when the chat starts
-SUGGESTED_QUESTIONS = [
-    "How old is Changu Narayan Temple?",
-    "I like art and crafts. Where should I go?",
-    "I have only 3 hours. Plan my visit.",
-    "न्यातपोल मन्दिर कसले बनाएको हो?",
-]
+# Places shown on the first page, as the names of their files in data/
+FIRST_PAGE_PLACES = ["nyatapola_temple", "changu_narayan", "pottery_square",
+                     "nagarkot", "woodcarving_museum", "dattatreya_square"]
 
 # Languages a tourist can choose in the translator.
 # Left: what the visitor sees. Right: the name we give the AI.
@@ -73,8 +73,7 @@ client = get_client()
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {"role": "assistant",
-         "content": "Namaste! 🙏 I'm your Bhaktapur heritage guide. "
-                    "Ask me anything, or tap a question below to start."}
+         "content": "Namaste! I'm your heritage guide. Ask me anything."}
     ]
 
 
@@ -102,7 +101,7 @@ MODE_INFO = [
 
 # The menu, in the order it is shown: short name and icon for each feature
 MENU = {
-    "guide": ("Ask", ":material/chat:"),
+    "guide": ("Ask", ":material/search:"),
     "places": ("Places", ":material/temple_hindu:"),
     "photo": ("Photo", ":material/photo_camera:"),
     "talk": ("Translate", ":material/translate:"),
@@ -114,6 +113,12 @@ if "mode" not in st.session_state:
 
 def set_mode(new_mode):
     st.session_state.mode = new_mode
+
+
+def go_home():
+    """The name of the site leads back to the first page, like on a search engine."""
+    new_chat()
+    set_mode("🛕 Heritage guide")
 
 
 # ---------- The look of the page (see style.css) ----------
@@ -139,27 +144,28 @@ st.html(load_look(os.path.getmtime("style.css")))
 place_info = load_place_info()
 mode = st.session_state.mode
 
-# ---------- Header ----------
-# The large picture is only for the first page. After that a small one leaves more room to read.
+# ---------- Top of the page ----------
+# The first page is the name, one search box and the features below it.
+# Every other page has a small name and the features in a row above its content.
 just_arrived = (mode == "🛕 Heritage guide" and len(st.session_state.messages) == 1
                 and "pending_question" not in st.session_state)
-if just_arrived:
-    st.html(f"""<div class="hero hero-full"><div class="hero-inner">
-        <h1>Bhaktapur Heritage Guide</h1>
-        <p>Ask about {len(place_info)} temples, squares and museums, in any language.</p>
-        </div></div>""")
-else:
-    st.html("""<div class="hero hero-small"><div class="hero-inner">
-        <h1>Bhaktapur Heritage Guide</h1></div></div>""")
-
-# ---------- Menu ----------
 MODES = {slug: (label, description) for slug, label, description in MODE_INFO}
-with st.container(key="nav", horizontal=True):
-    for slug, (short_name, icon) in MENU.items():
-        label, description = MODES[slug]
-        st.button(short_name, key="mode_" + slug, icon=icon, help=description, width="stretch",
-                  type="primary" if mode == label else "secondary",
-                  on_click=set_mode, args=(label,))
+
+
+def show_menu(slugs):
+    with st.container(key="menu", horizontal=True):
+        for slug in slugs:
+            short_name, icon = MENU[slug]
+            label, description = MODES[slug]
+            st.button(short_name, key="mode_" + slug, icon=icon, help=description,
+                      type="primary" if mode == label else "secondary",
+                      on_click=set_mode, args=(label,))
+
+
+if not just_arrived:
+    with st.container(key="top"):
+        st.button(f"{SITE_NAME} :small[({SITE_NAME_NEPALI})]", key="home", type="tertiary", on_click=go_home)
+        show_menu(MENU)
 
 
 # =====================================================================
@@ -204,9 +210,9 @@ def show_sources(answer, found):
     cited = rag.cited_passages(answer, found)
     if cited:
         lines = []
-        for number, passage in cited.items():
-            links = ", ".join(f"[{name}]({url})" for name, url in passage["sources"])
-            lines.append(f"**[{number}]** {passage['place']}: {links}")
+        for place, (numbers, sources) in rag.group_by_place(cited).items():
+            links = ", ".join(f"[{name}]({url})" for name, url in sources)
+            lines.append(f"**[{', '.join(map(str, numbers))}]** {place}: {links}")
         st.caption("**Sources**  \n" + "  \n".join(lines))
     with st.expander("How I found this", icon=":material/search:"):
         st.caption(f"The search picked these {len(found)} passages, best match first. "
@@ -236,7 +242,7 @@ def stream_answer(prompt):
 
 
 def show_chat_box():
-    st.chat_input("Ask about Bhaktapur's heritage...", key="typed_question",
+    st.chat_input("Ask in any language", key="typed_question",
                   on_submit=lambda: ask(st.session_state.typed_question))
 
 
@@ -248,21 +254,22 @@ if mode == "🛕 Heritage guide":
             if message.get("found"):
                 show_sources(message["content"], message["found"])
 
-    # Suggested questions, shown only at the start
+    # The first page
     if just_arrived:
-        st.subheader("Namaste! What would you like to know?")
-        with st.container():  # inside a container, the chat box stays here instead of at the bottom
+        st.html(f"""<div class="brand"><h1>{SITE_NAME} <span>({SITE_NAME_NEPALI})</span></h1>
+            <p>Nepal's heritage, starting with Bhaktapur</p></div>""")
+        with st.container(key="search"):  # inside a container, the box stays here instead of at the bottom
             show_chat_box()
-        with st.container(key="suggestions"):
-            for i, suggestion in enumerate(SUGGESTED_QUESTIONS):
-                st.button(suggestion, key=f"suggest_{i}", width="stretch",
-                          icon=":material/arrow_forward:", icon_position="right",
-                          on_click=ask, args=(suggestion,))
-        st.caption("Answers come only from checked sources such as UNESCO, Wikipedia and travel guides. "
-                   "Fees and opening times can change, so please confirm on site.  \n"
-                   "Built by Parasar Neupane · Changu Narayan, Bhaktapur  \n"
-                   "Top of the page: " + photo_credit(load_photos()["header"]))
+        show_menu([slug for slug in MENU if slug != "guide"])
 
+        by_file = {place["file"]: place for place in place_info}
+        with st.container(key="windows", horizontal=True):
+            for name in FIRST_PAGE_PLACES:
+                place = by_file[name]
+                with st.container(key="window_" + name):
+                    st.image(f"{PHOTO_FOLDER}/{place['photo']['file']}", width="stretch")
+                    st.button(place["name"], key="first_" + name, type="tertiary",
+                              on_click=ask, args=(f"Tell me about {place['name']}.",))
     else:
         show_chat_box()
 
