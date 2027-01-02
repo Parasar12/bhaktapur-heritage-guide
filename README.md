@@ -1,10 +1,10 @@
-# 🛕 Bhaktapur Heritage Guide
+# 🛕 Guide (मार्गदर्शक)
 
-An AI tour guide for the heritage sites of Bhaktapur, Nepal. Visitors can ask questions in **any language** (English, Nepali, Hindi, Chinese and more) and get friendly answers about history, legends, things to see and visitor tips.
+An AI guide to Nepal's heritage, starting with the sites of Bhaktapur. Visitors can ask questions in **any language** (English, Nepali, Hindi, Chinese and more) and get friendly answers about history, legends, things to see and visitor tips.
 
 ### 🌐 [Try it live → guidetobhaktapur.streamlit.app](https://guidetobhaktapur.streamlit.app/)
 
-![Screenshot of the Bhaktapur Heritage Guide](screenshot.png)
+![Screenshot of the first page](screenshot.png)
 
 ## The problem
 
@@ -21,9 +21,9 @@ Bhaktapur is home to two of the Kathmandu Valley's seven UNESCO World Heritage m
 - 🔎 **Smart search (RAG):** finds the few passages that matter for each question, answers only from them, and shows the sources and the passages it used
 - 🧠 **Conversation memory:** understands follow-up questions like "Who built it?"
 - ✍️ **Streaming answers:** replies appear word by word, like a real chat
-- 👆 **One-tap exploring:** tap a place or a suggested question instead of typing
+- 👆 **One-tap exploring:** tap a place or a photo instead of typing
 - 🗺️ **Places page:** every place by area, with a map and a one-line description. Tap a place to ask the guide about it
-- 🎨 **Made for phones**, with a look taken from Bhaktapur's brick temples. Change it in `style.css`, `.streamlit/config.toml` and `static/photos/`
+- 🎨 **Made for phones**, with one search box on the first page. Change the look in `style.css` and `.streamlit/config.toml`, and the name in `SITE_NAME` at the top of `app.py`
 - 🔁 **Model fallback:** if one AI model is busy, the app automatically tries the next one
 
 ## Places covered

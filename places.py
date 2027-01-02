@@ -48,7 +48,7 @@ def load_places(folder="data"):
         first_section = text.split("\n\n")[1]
         about = first_section.split("\n")[1].removeprefix("- ").removeprefix("Name: ").split(". ")[0].rstrip(".") + "."
         # Use only the main name, e.g. "Pottery Square" instead of "Pottery Square (Talako / Talakwa)"
-        places.append({"name": top["Place"].split(" (")[0], "area": top["Area"],
-                       "position": position, "about": about,
-                       "photo": photos.get(os.path.basename(path)[:-len(".txt")])})
+        file = os.path.basename(path)[:-len(".txt")]
+        places.append({"file": file, "name": top["Place"].split(" (")[0], "area": top["Area"],
+                       "position": position, "about": about, "photo": photos.get(file)})
     return places
