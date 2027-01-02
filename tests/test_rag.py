@@ -107,3 +107,10 @@ def test_the_evidence_for_every_test_question_exists():
         for item in json.load(f):
             if item["evidence"]:
                 assert any(item["evidence"].lower() in p["text"].lower() for p in PASSAGES), item["question"]
+
+
+def test_both_prompts_ask_for_every_price():
+    passages = rag.load_passages()
+    with_search = rag.build_prompt("How much is the ticket?", "", passages[:2], passages)
+    without_search = rag.build_full_prompt("How much is the ticket?", "", "All the files")
+    assert all("give every price and say who pays it" in prompt for prompt in (with_search, without_search))

@@ -181,7 +181,9 @@ def find_passages(client, question, previous_question, passages, vectors):
 
 # ---------- Step 5: the prompt, and the sources behind the answer ----------
 # Rules for every answer, with and without the search
-ANSWER_RULES = """When you don't know, also say who can help, such as the ticket counter or a local guide, and name one thing about this topic or place that you can answer. Never guess the missing fact.
+ANSWER_RULES = """When a price depends on who the visitor is, give every price and say who pays it, unless the visitor said where they are from. Always show the letters SAARC, even if you also translate the name.
+If you answered the question, stop there: do not add what you don't know about other places.
+When you don't know the answer, also say who can help, such as the ticket counter or a local guide, and name one thing about this topic or place that you can answer. Never guess the missing fact.
 You are talking to the visitor. Notes such as "tell visitors to confirm" or "Safe answer" are for you: follow them by speaking to the visitor directly, in the language of your answer, and never repeat the note itself."""
 
 
