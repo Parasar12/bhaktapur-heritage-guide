@@ -3,6 +3,7 @@ import json
 import html
 import hashlib
 import pandas as pd
+from answers import PROBLEMS, keep_tildes, stream_answer
 from places import AREAS, PHOTO_FOLDER, load_places
 import rag
 import pydeck as pdk
@@ -185,6 +186,8 @@ def recent_conversation():
     # Include the last few messages so the guide understands follow-up questions
     history = ""
     for message in st.session_state.messages[-6:]:
+        if not message["content"]:
+            continue  # the AI gave no answer here
         speaker = "Visitor" if message["role"] == "user" else "Guide"
         history += f"{speaker}: {rag.remove_citations(message['content'])}\n"
     return history
@@ -223,22 +226,11 @@ def show_sources(answer, found):
             st.text(passage["text"])
 
 
-def stream_answer(prompt):
-    """Yield the answer piece by piece, trying backup models if one is busy."""
-    for model_name in MODELS:
-        started = False
-        try:
-            stream = client.models.generate_content_stream(model=model_name, contents=prompt)
-            for chunk in stream:
-                if chunk.text:
-                    started = True
-                    yield chunk.text
-            return  # finished successfully
-        except Exception:
-            if started:
-                return  # we already showed part of an answer, so stop here
-            continue  # this model is busy, try the next one
-    yield "Sorry, I couldn't reach the AI right now. Please try again in a minute."
+def ask_again():
+    """Forget the last question and its answer, and ask the question once more."""
+    question = st.session_state.messages[-2]["content"]
+    del st.session_state.messages[-2:]
+    ask(question)
 
 
 def show_chat_box():
@@ -250,8 +242,12 @@ if mode == "🛕 Heritage guide":
     # Show the conversation so far (the first message is the greeting below)
     for message in st.session_state.messages[1:]:
         with st.chat_message(message["role"], avatar=AVATARS[message["role"]]):
-            st.markdown(message["content"])
-            if message.get("found"):
+            st.markdown(keep_tildes(message["content"]))
+            if message.get("problem"):
+                st.warning(PROBLEMS[message["problem"]])
+                if message is st.session_state.messages[-1]:
+                    st.button("Try again", icon=":material/refresh:", on_click=ask_again)
+            if message.get("found") and message["content"]:
                 show_sources(message["content"], message["found"])
 
     # The first page
@@ -281,12 +277,20 @@ if mode == "🛕 Heritage guide":
 
         st.session_state.messages.append({"role": "user", "content": question})
         with st.chat_message("user", avatar=AVATARS["user"]):
-            st.markdown(question)
+            st.markdown(keep_tildes(question))
 
         with st.chat_message("assistant", avatar=AVATARS["assistant"]):
-            answer = st.write_stream(stream_answer(prompt))
+            pieces, result = [], {}
 
-        st.session_state.messages.append({"role": "assistant", "content": answer, "found": found})
+            def show_pieces():
+                for piece in stream_answer(client, MODELS, prompt, result):
+                    pieces.append(piece)
+                    yield keep_tildes(piece)
+
+            st.write_stream(show_pieces())
+
+        st.session_state.messages.append({"role": "assistant", "content": "".join(pieces).strip(),
+                                          "found": found, "problem": result["problem"]})
         st.rerun()
 
     if not just_arrived:
@@ -369,7 +373,7 @@ def show_big(translation, pronunciation):
     """Show a translation in large text so the other person can read it easily."""
     st.html(f'<div class="say">{html.escape(translation)}</div>')
     if pronunciation:
-        st.markdown(f":material/volume_up: Say it like this: **{pronunciation}**")
+        st.markdown(f":material/volume_up: Say it like this: **{keep_tildes(pronunciation)}**")
 
 
 if mode == "🗣️ Talk to locals":
