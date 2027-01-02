@@ -1,9 +1,7 @@
 import os
-import base64
 import json
 import html
 import hashlib
-import uuid
 from itertools import chain
 import pandas as pd
 from answers import PROBLEMS, keep_tildes, stream_answer
@@ -449,19 +447,17 @@ if mode == "📍 Places":
 # =====================================================================
 # MODE 2: TALK TO LOCALS (two-way translator)
 # =====================================================================
-@st.cache_data
-def load_speaker_script(version):
-    with open("speaker.js", encoding="utf-8") as f:
-        return f.read()
+listen_button = st.components.v2.component("listen_button", html=voice.LISTEN_HTML, css=voice.LISTEN_CSS,
+                                           js=voice.LISTEN_JS)
 
 
-speaker = st.components.v2.component("speaker", html=voice.SPEAKER_HTML, css=voice.SPEAKER_CSS,
-                                     js=load_speaker_script(os.path.getmtime("speaker.js")))
-
-
-def save_translation(side, result):
-    """side is "to_local" or "to_tourist". The id tells the speaker that this is a new one to say."""
-    st.session_state[side] = result | {"id": str(uuid.uuid4())}
+@st.cache_data(show_spinner=False, max_entries=50)
+def translation_aloud(text):
+    """The AI reading a text, remembered so that the same text is only made once."""
+    sound = voice.read_aloud(client, text)
+    if sound is None:
+        raise RuntimeError("no voice available")  # an error isn't remembered, so the next tap tries again
+    return sound
 
 
 def translate_speech(side, recording, spoken_language, target_language):
@@ -474,63 +470,52 @@ def translate_speech(side, recording, spoken_language, target_language):
     st.session_state[side + "_recording"] = recording.file_id
     sound = recording.getvalue()
     if voice.is_silent(sound):
-        save_translation(side, {"problem": "not_heard"})
+        st.session_state[side] = {"problem": "not_heard"}
         return
     with st.spinner(t("translating")):
         result = voice.translate(client, MODELS, target_language, recording=sound, spoken_language=spoken_language)
     if result and result["heard"]:
         st.session_state[side + "_text"] = result["heard"]
-    save_translation(side, result if result and result["heard"]
-                     else {"problem": "not_heard" if result else "ai_error"})
+    st.session_state[side] = (result if result and result["heard"]
+                              else {"problem": "not_heard" if result else "ai_error"})
 
 
 def translate_typed(side, text, target_language):
     with st.spinner(t("translating")):
         result = voice.translate(client, MODELS, target_language, text=text)
-    save_translation(side, result or {"problem": "ai_error"})
-
-
-def show_speaker(side, code, text="", sound=None, id=""):
-    """The part that says a translation aloud, with a button to hear it again. Invisible without a text.
-
-    It is always on the page, because it must notice the visitor's taps to be allowed to make a sound.
-    Returns True if the phone has no voice for this language, so the AI has to read the text.
-    """
-    return speaker(data={"text": text, "code": code, "label": t("listen"), "id": id,
-                         "sound": base64.b64encode(sound).decode() if sound else None},
-                   key="listen_" + side, on_needs_ai_change=lambda: None).needs_ai
+    st.session_state[side] = result or {"problem": "ai_error"}
 
 
 def show_translation(side, title, code, show_pronunciation):
-    """Say a translation aloud, and show it in large text."""
+    """Show a translation in large text so the other person can read it, with a button to hear it."""
     result = st.session_state.get(side)
-    if result is None or "problem" in result:
-        show_speaker(side, code)
-        if result:
-            message = t(result["problem"])
-            if side == "to_tourist" and language != "ne":  # the local person, who was speaking, reads Nepali
-                message = f"{load_translation('ne')['ui'][result['problem']]}\n\n{message}"
-            st.error(message)
+    if result is None:
+        return
+    if "problem" in result:
+        message = t(result["problem"])
+        if side == "to_tourist" and language != "ne":  # the local person, who was speaking, reads Nepali
+            message = f"{load_translation('ne')['ui'][result['problem']]}\n\n{message}"
+        st.error(message)
         return
     st.write(f"**{title}**")
     st.html(f'<div class="say" dir="auto">{html.escape(result["translation"])}</div>')
     if show_pronunciation and result["pronunciation"]:
         st.markdown(f":material/record_voice_over: {t('say_like')} **{keep_tildes(result['pronunciation'])}**")
 
-    if code == "ne" and "sound" not in result:
-        with st.spinner(t("making_voice")):
-            result["sound"] = voice.read_nepali_aloud(result["translation"])
-    needs_ai = show_speaker(side, code, result["translation"], result.get("sound"), result["id"])
-    if needs_ai and not result.get("sound"):
-        with st.spinner(t("making_voice")):
-            result["sound"] = voice.read_aloud(client, result["translation"])
-        if result["sound"]:
-            st.rerun()  # give the sound to the speaker
-        st.warning(t("no_voice"))
+    tapped = listen_button(data={"text": result["translation"], "code": code, "label": t("listen")},
+                           key="listen_" + side, on_needs_ai_change=lambda: None)
+    if tapped.needs_ai:
+        try:
+            with st.spinner(t("making_voice")):
+                result["sound"] = translation_aloud(result["translation"])
+            st.audio(result["sound"], format="audio/wav", autoplay=True)
+        except RuntimeError:
+            st.warning(t("no_voice"))
+    elif "sound" in result:
+        st.audio(result["sound"], format="audio/wav")
 
 
 if mode == "🗣️ Talk to locals":
-    voice.prepare_nepali_voice()
     st.subheader(t("talk_title"))
     st.write(t("talk_intro"))
 

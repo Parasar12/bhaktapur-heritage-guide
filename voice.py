@@ -1,12 +1,7 @@
 """The translator of the Translate page: from typed text or from a recording, and reading aloud."""
-import hashlib
 import io
 import json
 import logging
-import os
-import tempfile
-import threading
-import urllib.request
 import wave
 
 import numpy as np
@@ -79,75 +74,6 @@ Return JSON with exactly these keys:
     return None
 
 
-# ---------- The Nepali voice ----------
-# Few phones can speak Nepali, and the AI voices have a small daily limit. So the app has its own Nepali voice:
-# Piper, a free program that runs on the server itself. The voice (63 MB) is downloaded once after each start.
-# It is "chitwan" from https://huggingface.co/rhasspy/piper-voices, made from recordings in the public domain.
-NEPALI_VOICE = ("https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29"
-                "/ne/ne_NP/chitwan/medium/ne_NP-chitwan-medium.onnx")
-NEPALI_VOICE_FILES = {  # the end of the address, and the fingerprint (SHA-256) the file must have
-    "": "093c497b0cbe9385bb3af2f2cf3fbc400fe1e07803b2ab43e369c49991ba7e82",
-    ".json": "809d4d4b8656e85d9cb3aa48c716f3459e2c585609a22918558f2367e627e7b3",
-}
-NEPALI_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
-
-nepali_voice = None
-nepali_voice_lock = threading.Lock()  # one visitor at a time, because Piper can't do two things at once
-
-
-def load_nepali_voice():
-    """Download the voice if it isn't here yet, and get it ready. Only call this while holding the lock."""
-    global nepali_voice
-    if nepali_voice is None:
-        from piper_tts import PiperVoice  # here, so the rest of the app works without it
-        path = os.path.join(tempfile.gettempdir(), "ne_NP-chitwan-medium.onnx")
-        for ending, fingerprint in NEPALI_VOICE_FILES.items():
-            if os.path.exists(path + ending):
-                continue
-            with urllib.request.urlopen(NEPALI_VOICE + ending, timeout=20) as response:
-                content = response.read()
-            if hashlib.sha256(content).hexdigest() != fingerprint:
-                raise ValueError("the downloaded Nepali voice is not the expected file")
-            with open(path + ending + ".part", "wb") as file:
-                file.write(content)
-            os.replace(path + ending + ".part", path + ending)
-        nepali_voice = PiperVoice.load(path)
-    return nepali_voice
-
-
-def prepare_nepali_voice():
-    """Load the voice in the background, so it is ready when the first translation is."""
-    def prepare():
-        with nepali_voice_lock:
-            try:
-                load_nepali_voice()
-            except Exception as error:
-                log.warning("The Nepali voice could not be loaded: %s", error)
-
-    if nepali_voice is None and not nepali_voice_lock.locked():
-        threading.Thread(target=prepare, daemon=True).start()
-
-
-def nepali_to_say(text):
-    """Piper reads 500 in English, but ५०० in Nepali. And it doesn't know that "रु." means rupees."""
-    return text.translate(NEPALI_DIGITS).replace("रु.", "रुपैयाँ ")
-
-
-def read_nepali_aloud(text):
-    """Return a WAV file of this Nepali text, made on the server itself. None if that isn't possible."""
-    try:
-        with nepali_voice_lock:
-            piper = load_nepali_voice()
-            file = io.BytesIO()
-            with wave.open(file, "wb") as sound:
-                piper.synthesize_wav(nepali_to_say(text), sound)
-            return file.getvalue()
-    except Exception as error:
-        log.warning("Piper could not read aloud: %s", error)
-        return None
-
-
-# ---------- The AI's voice ----------
 def read_aloud(client, text, models=VOICE_MODELS):
     """Return a WAV file of the AI reading this text, or None if the voice is unavailable."""
     for model_name in models:
@@ -171,15 +97,53 @@ def read_aloud(client, text, models=VOICE_MODELS):
     return None
 
 
-# ---------- The speaker (speaker.js) ----------
-SPEAKER_HTML = '<button type="button" hidden><span aria-hidden="true">🔊</span> <span class="label"></span></button>'
+# ---------- The Listen button ----------
+# Most phones can read text aloud themselves, for free and at once. The button uses that when the phone has
+# a voice for the language. If not, it tells Python (the "needs_ai" trigger), and the AI reads the text.
+LISTEN_HTML = '<button type="button"><span aria-hidden="true">🔊</span> <span class="label"></span></button>'
 
-SPEAKER_CSS = """
+LISTEN_CSS = """
 button { font: inherit; font-weight: 500; min-height: 44px; width: 100%; padding: 6px 20px; cursor: pointer;
     color: var(--st-text-color); background: var(--st-background-color);
     border: 1px solid var(--st-border-color); border-radius: var(--st-button-radius); }
-button[hidden] { display: none; }
 button:hover, button:focus-visible { border-color: var(--st-primary-color); color: var(--st-primary-color); }
-/* The phone didn't allow the sound without a tap */
-button.tap-me { background: var(--st-primary-color); border-color: var(--st-primary-color); color: #FFFFFF; }
+"""
+
+LISTEN_JS = """
+// Languages that phones also know by another code
+const OTHER_CODES = { no: "nb", fil: "tl", he: "iw", id: "in" };
+
+function findVoice(code) {
+    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    const tag = (voice) => voice.lang.replace("_", "-").toLowerCase();
+    if (code.startsWith("zh")) {
+        const places = code === "zh" ? ["zh-cn", "cmn-cn", "cmn-hans"] : ["zh-tw", "cmn-tw", "cmn-hant"];
+        return voices.find((voice) => places.some((place) => tag(voice).startsWith(place)));
+    }
+    return voices.find((voice) => [code, OTHER_CODES[code]].includes(tag(voice).split("-")[0]));
+}
+
+export default function ({ parentElement, data, setTriggerValue }) {
+    const button = parentElement.querySelector("button");
+    button.querySelector(".label").textContent = data.label;
+    findVoice(data.code);  // some browsers only start loading their voices when asked
+    button.onclick = () => {
+        const voice = findVoice(data.code);
+        if (!voice) {
+            setTriggerValue("needs_ai", true);
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const speech = new SpeechSynthesisUtterance(data.text);
+        speech.voice = voice;
+        speech.lang = voice.lang;
+        speech.rate = 0.9;
+        speech.onerror = (event) => {
+            // "interrupted" and "canceled" only mean that the button was tapped again
+            if (!["interrupted", "canceled"].includes(event.error)) setTriggerValue("needs_ai", true);
+        };
+        window.speechSynthesis.speak(speech);
+    };
+    return () => window.speechSynthesis && window.speechSynthesis.cancel();
+}
 """
